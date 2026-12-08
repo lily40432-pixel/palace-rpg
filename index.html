@@ -1,0 +1,2365 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>深宮浮生錄：鳳唳九霄｜Ver 2.2 PWA 獨立應用與手機排版精修版</title>
+
+  <!-- ==================== PWA 獨立應用與行動端全螢幕Meta標籤 ==================== -->
+  <meta name="theme-color" content="#14090c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="深宮浮生錄" />
+  <meta name="application-name" content="深宮浮生錄：鳳唳九霄" />
+
+  <!-- 動態注入專屬古風宮廷鳳凰印璽 App Icon 與 Web App Manifest -->
+  <link id="pwa-favicon" rel="icon" type="image/svg+xml" href="" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-ink: #14090c;
+      --panel-bg: rgba(28, 18, 24, 0.94);
+      --gold-primary: #e5c17b;
+      --gold-deep: #b88a3e;
+      --crimson-royal: #8f1d2c;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Noto Serif TC', serif;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-ink);
+      color: #f4ece1;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+    .safe-bottom-pad {
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.25rem);
+    }
+    .palace-border {
+      border: 1px solid rgba(229, 193, 123, 0.36);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.68), inset 0 0 18px rgba(229, 193, 123, 0.06);
+    }
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #fff1cf 0%, #e5c17b 48%, #b98636 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .btn-palace {
+      background: linear-gradient(180deg, rgba(64, 34, 46, 0.92) 0%, rgba(36, 19, 27, 0.96) 100%);
+      border: 1px solid rgba(229, 193, 123, 0.42);
+      transition: all 0.2s ease;
+    }
+    .btn-palace:hover:not(:disabled) {
+      border-color: #f3d594;
+      background: linear-gradient(180deg, rgba(96, 44, 62, 0.96) 0%, rgba(52, 24, 36, 0.98) 100%);
+      transform: translateY(-1px);
+    }
+    .btn-palace:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    .btn-palace:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-royal {
+      background: linear-gradient(135deg, #9e2234 0%, #681320 100%);
+      border: 1px solid #f0cb82;
+      box-shadow: 0 4px 18px rgba(158, 34, 52, 0.45);
+    }
+    .btn-royal:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+    .name-input-locked {
+      height: 46px !important;
+      min-height: 46px !important;
+      max-height: 46px !important;
+      line-height: 44px !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      resize: none !important;
+      overflow: hidden !important;
+      white-space: nowrap !important;
+    }
+    /* 防止手機窄屏下小標籤與小按鈕異常折行 */
+    .nowrap-chip {
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
+    .world-label-col {
+      min-width: 72px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(18, 12, 16, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(229, 193, 123, 0.35);
+      border-radius: 9999px;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.32s ease-out forwards;
+    }
+    @keyframes shimmerSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .brush-spin {
+      animation: shimmerSpin 2s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-[#14090c] text-[#f4ece1] selection:bg-[#8f1d2c] selection:text-[#fff1cf]">
+
+  <!-- 頂部全域訊息提示條（取代 alert） -->
+  <div id="toast-box" class="fixed top-3 left-1/2 -translate-x-1/2 z-[120] pointer-events-none w-[92%] max-w-md transition-all duration-300 opacity-0 -translate-y-3">
+    <div id="toast-content" class="bg-[#23141c]/95 border border-[#e5c17b] text-[#fff2d6] px-4 py-2.5 rounded-xl shadow-2xl text-sm text-center backdrop-blur-md"></div>
+  </div>
+
+  <!-- ==================== 1. 開局創角與動態朝代生成畫面 ==================== -->
+  <div id="setup-screen" class="min-h-dvh w-full flex flex-col justify-between px-4 py-5 max-w-lg mx-auto safe-bottom-pad">
+    <header class="text-center pt-1 pb-3">
+      <div class="inline-block px-3 py-0.5 rounded-full border border-[#e5c17b]/40 bg-[#2a1721]/80 text-[11px] tracking-widest text-[#e5c17b] mb-2">
+        VER 2.2 PWA 獨立應用與手機排版精修版
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black tracking-wider gold-gradient-text">深宮浮生錄：鳳唳九霄</h1>
+      <p class="text-xs text-[#cbb8a6] mt-1">燭下問心繪鳳姿，伴君試探破迷局</p>
+
+      <!-- PWA 獨立 App 安裝引導按鈕（偵測到 beforeinstallprompt 時突顯，平時亦可點擊查看安裝說明） -->
+      <div class="mt-2.5 flex justify-center">
+        <button
+          id="btn-pwa-install"
+          type="button"
+          onclick="triggerPwaInstall()"
+          class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#3a1a26] via-[#532234] to-[#3a1a26] border border-[#f0cb82]/70 text-[11px] font-bold text-[#ffe8b8] shadow-md flex items-center gap-1.5 nowrap-chip hover:border-[#fff0cf]"
+        >
+          <span>📲</span>
+          <span id="btn-pwa-install-label">安裝至手機桌面（獨立 App 模式）</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="space-y-4 my-auto">
+      <!-- 動態朝代與盲盒帝后預覽卡 -->
+      <section class="palace-border rounded-2xl p-4 bg-[#1c1218]/90 relative overflow-hidden">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <span class="text-xs font-bold tracking-wider text-[#e5c17b] flex items-center gap-1.5 truncate">
+            <span>🏮</span> 本局朝代與天家格局
+          </span>
+          <button
+            type="button"
+            onclick="rerollWorld()"
+            class="text-xs px-3 py-1.5 rounded-lg btn-palace text-[#f3d594] flex items-center gap-1 nowrap-chip"
+          >
+            <span>🎲</span> 重鑄朝局
+          </button>
+        </div>
+        <div id="world-preview-box" class="grid grid-cols-1 gap-2 text-xs bg-[#130c10]/80 p-3 rounded-xl border border-[#e5c17b]/20">
+        </div>
+        <p class="text-[11px] text-[#b9a392] mt-2 leading-relaxed">
+          ※ 帝王與太后之真實性情皆藏於深宮帷幕之後，需由小主在伴駕、奉茶與請安中細察微表情方能摸清底牌。
+        </p>
+      </section>
+
+      <!-- 秀女閨名與家世設定 -->
+      <section class="palace-border rounded-2xl p-4 bg-[#1c1218]/90 space-y-3.5">
+        <div>
+          <label for="player-name-input" class="block text-xs font-bold text-[#e5c17b] mb-1.5 tracking-wider">
+            ✦ 秀女芳名（入宮封號之基）
+          </label>
+          <div class="flex items-center gap-2">
+            <input
+              id="player-name-input"
+              type="text"
+              maxlength="8"
+              placeholder="請輸入閨名（2~6字）"
+              class="name-input-locked flex-1 min-w-0 bg-[#120b0f] border border-[#e5c17b]/45 rounded-xl px-3.5 text-sm text-[#fff3dc] focus:outline-none focus:border-[#f5d693]"
+            />
+            <button
+              type="button"
+              onclick="rollRandomName()"
+              class="h-[46px] px-3.5 rounded-xl btn-palace text-xs font-semibold text-[#f5d693] flex items-center gap-1 nowrap-chip"
+            >
+              <span>🎲</span> 隨機芳名
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold text-[#e5c17b] tracking-wider leading-snug">
+              ✦ 出身家世<span class="text-[11px] font-normal text-[#cbb8a6]">（定起始位份與天賦）</span>
+            </span>
+            <button
+              type="button"
+              onclick="rollRandomFamily()"
+              class="px-3 py-1.5 rounded-lg btn-palace text-xs font-semibold text-[#f5d693] flex items-center gap-1 nowrap-chip"
+            >
+              <span>🎲</span> 隨機家世
+            </button>
+          </div>
+          <div id="family-grid" class="grid grid-cols-2 gap-2">
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pt-4 pb-2 space-y-2">
+      <button
+        type="button"
+        onclick="startSoulQuiz()"
+        class="w-full py-3.5 rounded-2xl btn-royal text-sm sm:text-base font-bold tracking-wider text-[#fff6e0] shadow-xl"
+      >
+        🕯️ 入宮前夜・燭下問心（訂製專屬立繪）
+      </button>
+      <button
+        id="continue-save-btn"
+        type="button"
+        onclick="loadSavedGame()"
+        class="hidden w-full py-2.5 rounded-xl btn-palace text-xs text-[#e5c17b] tracking-wider"
+      >
+        📜 續讀上回深宮存檔
+      </button>
+    </footer>
+  </div>
+
+  <!-- ==================== 1.5 入宮前夜・燭下問心四題性格測驗 ==================== -->
+  <div id="quiz-screen" class="hidden min-h-dvh w-full flex flex-col justify-between px-4 py-6 max-w-lg mx-auto safe-bottom-pad">
+    <header class="text-center space-y-1.5">
+      <div class="inline-block px-3 py-0.5 rounded-full border border-[#e5c17b]/40 bg-[#2a1721]/80 text-[11px] tracking-widest text-[#e5c17b]">
+        入宮前夜・燭下問心
+      </div>
+      <h2 class="text-xl font-bold gold-gradient-text" id="quiz-progress-title">第一問：紫禁初雪</h2>
+      <p class="text-xs text-[#cbb8a6]">你的心性抉擇，將決定天賦底色與御前畫師為你繪製的專屬容顏宮裝</p>
+    </header>
+
+    <main class="my-auto py-4">
+      <div class="palace-border rounded-2xl p-5 bg-[#1c1218]/95 space-y-4 animate-fade-up" id="quiz-card">
+        <p id="quiz-question-text" class="text-sm leading-relaxed text-[#fff2d9] font-semibold">
+        </p>
+        <div id="quiz-options-list" class="space-y-2.5">
+        </div>
+      </div>
+    </main>
+
+    <footer class="text-center text-[11px] text-[#b9a392]">
+      完成四問後，御前畫師將依小主氣質親自繪製 3:4 唯美半身宮裝立繪
+    </footer>
+  </div>
+
+  <!-- ==================== 2. 主遊戲舞台畫面 ==================== -->
+  <div id="game-screen" class="hidden min-h-dvh w-full max-w-lg mx-auto flex flex-col safe-bottom-pad">
+
+    <!-- 頂部雙橫列緊湊無劇透狀態欄 -->
+    <header class="sticky top-0 z-40 bg-[#140d11]/95 backdrop-blur-md border-b border-[#e5c17b]/30 px-3 py-2 space-y-1.5">
+      <div class="flex items-center justify-between text-xs gap-1.5">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span id="hud-date" class="px-2 py-0.5 rounded-md bg-[#2d1822] border border-[#e5c17b]/35 text-[#f3d492] font-semibold nowrap-chip">
+            景明元年・春・上旬
+          </span>
+          <span id="hud-palace" class="text-[#cbb8a6] truncate">儲秀宮・偏殿</span>
+        </div>
+        <div class="flex items-center gap-1.5 nowrap-chip">
+          <span id="hud-status-badge" class="px-2 py-0.5 rounded-md bg-[#3c1926] text-[#ffd993] font-bold nowrap-chip">
+            正七品・常在
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-1">
+        <div class="text-xs font-bold text-[#fff0d4] truncate pr-1" id="hud-player-title">
+          沈清漪
+        </div>
+        <div class="flex items-center gap-1 nowrap-chip">
+          <button type="button" onclick="openModal('fengyi')" class="px-2 py-1 rounded-lg btn-palace text-[11px] text-[#f5d693] font-semibold nowrap-chip">
+            📊 鳳儀
+          </button>
+          <button id="btn-prince-hall" type="button" onclick="openModal('princes')" class="hidden px-2 py-1 rounded-lg bg-[#253a32] border border-[#72c4a3]/50 text-[11px] text-[#baf5dc] font-semibold nowrap-chip">
+            👶 皇嗣
+          </button>
+          <button type="button" onclick="openModal('chronicle')" class="px-2 py-1 rounded-lg btn-palace text-[11px] text-[#e8d5c0] nowrap-chip">
+            📜 實錄
+          </button>
+          <button type="button" onclick="openModal('characters')" class="px-2 py-1 rounded-lg btn-palace text-[11px] text-[#e8d5c0] nowrap-chip">
+            👥 六宮
+          </button>
+          <button type="button" onclick="openModal('system')" class="px-2 py-1 rounded-lg btn-palace text-[11px] text-[#cbb8a6] nowrap-chip">
+            ⚙️
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 中間大尺寸 3:4 直立半身唯美 AI 立繪舞台 -->
+    <section class="px-3 pt-2.5">
+      <div class="relative w-full aspect-[3/4] max-h-[52dvh] mx-auto rounded-2xl overflow-hidden palace-border bg-[#191015] shadow-2xl">
+        <img
+          id="stage-portrait-img"
+          src=""
+          alt="深宮唯美半身立繪"
+          class="w-full h-full object-cover object-top transition-opacity duration-500"
+        />
+
+        <!-- AI 丹青繪製中載入遮罩 -->
+        <div id="portrait-loading-overlay" class="hidden absolute inset-0 bg-[#140c10]/85 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center z-10">
+          <div class="w-10 h-10 rounded-full border-2 border-[#e5c17b] border-t-transparent brush-spin mb-3"></div>
+          <div id="portrait-loading-text" class="text-xs font-bold text-[#ffe6b3] tracking-wider">御前畫師正以工筆重彩繪製小主容顏……</div>
+          <div class="text-[11px] text-[#cbb8a6] mt-1">細描眉目神韻、步搖鳳釵與華貴宮裝（約 6~12 秒）</div>
+        </div>
+
+        <!-- 微妙暗角漸層襯托前景文字 -->
+        <div class="absolute inset-0 bg-gradient-to-t from-[#120c10] via-transparent to-[#120c10]/30 pointer-events-none"></div>
+
+        <!-- 左上角：當前場景與懷孕狀態 -->
+        <div class="absolute top-2.5 left-2.5 flex flex-col gap-1 z-20">
+          <span id="stage-location-tag" class="px-2.5 py-1 rounded-lg bg-[#140c10]/85 border border-[#e5c17b]/40 text-[11px] text-[#f3d492] backdrop-blur-sm">
+            🏯 儲秀宮・庭院
+          </span>
+          <span id="stage-pregnancy-tag" class="hidden px-2.5 py-0.5 rounded-lg bg-[#7c1d2f]/90 border border-[#ffd289]/60 text-[11px] text-[#fff3d6] font-bold">
+            🤰 懷有龍裔（第 1 月）
+          </span>
+        </div>
+
+        <!-- 底部角色名牌（帶燙金倒三角箭頭 ▾ / ▴ 可點擊展開完整神態觀察） + 重繪按鈕 -->
+        <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-end justify-between gap-2 z-20">
+          <div
+            id="stage-nameplate-card"
+            onclick="toggleNameplateExpand()"
+            role="button"
+            tabindex="0"
+            title="點擊展開或收合完整神態觀察"
+            class="bg-[#140c10]/90 border border-[#e5c17b]/45 hover:border-[#f5d693] rounded-xl px-3 py-1.5 backdrop-blur-md transition-all duration-200 cursor-pointer select-none flex-1 min-w-0 shadow-lg"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <div id="stage-speaker-name" class="text-xs font-bold text-[#f3d492] truncate">沈清漪・小主</div>
+              <button
+                id="btn-nameplate-arrow"
+                type="button"
+                aria-label="展開或收合描述"
+                class="w-5 h-5 rounded-md bg-[#2a1721]/90 border border-[#e5c17b]/40 text-[11px] leading-none text-[#f5d693] flex items-center justify-center nowrap-chip transition-transform duration-200"
+              >
+                ▾
+              </button>
+            </div>
+            <div
+              id="stage-speaker-mood"
+              class="text-[11px] text-[#e6d5c3] truncate mt-0.5 leading-relaxed"
+            >
+              端坐窗前理妝，靜觀六宮風雲
+            </div>
+            <div
+              id="stage-speaker-extra"
+              class="hidden mt-1.5 pt-1.5 border-t border-[#e5c17b]/25 text-[11px] text-[#ffe5a3] leading-relaxed space-y-1"
+            >
+            </div>
+          </div>
+
+          <button
+            id="btn-reroll-portrait"
+            type="button"
+            onclick="manualRegeneratePlayerPortrait()"
+            class="px-2.5 py-1.5 rounded-xl bg-[#140c10]/90 border border-[#e5c17b]/45 text-[11px] text-[#ffe6b3] backdrop-blur-md hover:border-[#f5d693] nowrap-chip"
+          >
+            🎨 重繪 (3/3)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 單一焦點舞台（劇情演出態 vs. 自由行動態 互斥切換） ==================== -->
+    <main class="px-3 pt-2.5 flex-1 flex flex-col">
+
+      <!-- 【狀態 A：自由行動態】 -->
+      <div id="free-action-stage" class="space-y-2.5 animate-fade-up">
+        <div class="palace-border rounded-2xl p-3 bg-[#1b1117]/95">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-bold text-[#e5c17b] nowrap-chip">🕯️ 本旬宮廷風聞</span>
+            <span id="action-points-label" class="text-[11px] text-[#cbb8a6] nowrap-chip">本旬尚可籌謀 2 次</span>
+          </div>
+          <p id="court-rumor-text" class="text-xs text-[#e8d9ca] leading-relaxed">
+            初入宮闈，六宮嬪妃各自觀望。養心殿燈火常明，慈寧宮檀香嫋嫋，正是謹言慎行、暗中布局之時。
+          </p>
+        </div>
+
+        <!-- 六大多元化伴君互動入口 -->
+        <div class="palace-border rounded-2xl p-3 bg-[#1c1118]/95">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold text-[#f3d492] nowrap-chip">🐉 伴君聖意・多元試探</span>
+            <span class="text-[10px] text-[#b9a392] nowrap-chip">察言觀色・摸清帝心</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="startEmperorInteraction('yanmo')" class="p-2.5 rounded-xl btn-palace text-left">
+              <div class="text-xs font-bold text-[#ffe6b3] truncate">📜 養心殿・深夜研墨</div>
+              <div class="text-[10px] text-[#cbb8a6] mt-0.5 truncate">紅袖添香・試探政見</div>
+            </button>
+            <button type="button" onclick="startEmperorInteraction('soup')" class="p-2.5 rounded-xl btn-palace text-left">
+              <div class="text-xs font-bold text-[#ffe6b3] truncate">🍵 御前膳房・奉羹湯</div>
+              <div class="text-[10px] text-[#cbb8a6] mt-0.5 truncate">親手烹調・投其所好</div>
+            </button>
+            <button type="button" onclick="startEmperorInteraction('outing')" class="p-2.5 rounded-xl btn-palace text-left">
+              <div class="text-xs font-bold text-[#ffe6b3] truncate">🏹 西苑圍場・微服遊</div>
+              <div class="text-[10px] text-[#cbb8a6] mt-0.5 truncate">卸下禮數・並肩同遊</div>
+            </button>
+            <button type="button" onclick="startEmperorInteraction('rain')" class="p-2.5 rounded-xl btn-palace text-left">
+              <div class="text-xs font-bold text-[#ffe6b3] truncate">🎐 廊下聽雨・偶遇交心</div>
+              <div class="text-[10px] text-[#cbb8a6] mt-0.5 truncate">觸動軟肋・探問真心</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 日常修身、慈寧請安與籌謀 -->
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" onclick="doDailyAction('cining')" class="p-2.5 rounded-xl btn-palace text-center">
+            <div class="text-sm">🙏</div>
+            <div class="text-xs font-bold text-[#f3d492] mt-0.5 nowrap-chip">慈寧請安</div>
+            <div class="text-[10px] text-[#b9a392] truncate">試探太后</div>
+          </button>
+          <button type="button" onclick="doDailyAction('cultivate')" class="p-2.5 rounded-xl btn-palace text-center">
+            <div class="text-sm">🎶</div>
+            <div class="text-xs font-bold text-[#f3d492] mt-0.5 nowrap-chip">修習才藝</div>
+            <div class="text-[10px] text-[#b9a392] truncate">琴棋醫理</div>
+          </button>
+          <button type="button" onclick="openSchemeDrawer()" class="p-2.5 rounded-xl btn-palace text-center">
+            <div class="text-sm">🗡️</div>
+            <div class="text-xs font-bold text-[#ffb8c2] mt-0.5 nowrap-chip">後宮籌謀</div>
+            <div class="text-[10px] text-[#b9a392] truncate">拉攏暗算</div>
+          </button>
+        </div>
+
+        <!-- 可展開「🏯 走訪六宮八苑」抽屜 -->
+        <div class="palace-border rounded-2xl bg-[#1a1016]/95 overflow-hidden">
+          <button
+            type="button"
+            onclick="togglePalaceDrawer()"
+            class="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-bold text-[#e5c17b]"
+          >
+            <span class="truncate">🏯 走訪六宮八苑（觸發奇遇與活態長卷）</span>
+            <span id="palace-drawer-arrow" class="nowrap-chip ml-2">▼</span>
+          </button>
+          <div id="palace-drawer-body" class="hidden px-3 pb-3 grid grid-cols-2 gap-1.5 border-t border-[#e5c17b]/15 pt-2.5">
+          </div>
+        </div>
+
+        <!-- 推進至下一旬 -->
+        <button
+          type="button"
+          onclick="advanceTenDays()"
+          class="w-full py-3 rounded-2xl btn-royal text-sm font-bold tracking-widest text-[#fff6e0]"
+        >
+          🌙 夜幕降臨・進入下一旬（敬事房呈牌）
+        </button>
+      </div>
+
+      <!-- 【狀態 B：劇情演出態】 -->
+      <div id="story-event-stage" class="hidden space-y-2.5 animate-fade-up">
+        <div class="palace-border rounded-2xl p-3.5 bg-[#1b1117]/98 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 border-b border-[#e5c17b]/20 pb-1.5">
+            <span id="story-title" class="text-xs font-bold text-[#f3d492] tracking-wider truncate">【深宮夜話】</span>
+            <span id="story-turn-indicator" class="text-[11px] text-[#cbb8a6] nowrap-chip">第 1 輪交鋒</span>
+          </div>
+
+          <div id="story-narrative" class="text-[13px] leading-relaxed text-[#f5eadc] max-h-[34dvh] overflow-y-auto pr-1 space-y-2">
+          </div>
+
+          <div id="story-clue-banner" class="hidden px-3 py-2 rounded-xl bg-[#2c2114] border border-[#e5c17b]/50 text-xs text-[#ffe5a3]">
+          </div>
+        </div>
+
+        <div id="story-choices-list" class="space-y-1.5">
+        </div>
+
+        <!-- ✍️ 自由開口對戲輸入框 -->
+        <div id="free-dialogue-box" class="palace-border rounded-2xl p-2.5 bg-[#160e13]/95 space-y-2">
+          <div class="flex items-center justify-between text-[11px] text-[#d6c2b0]">
+            <span>✍️ 自由開口對戲（親口回話或做動作，對方將依性格臨場接招）</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input
+              id="custom-dialogue-input"
+              type="text"
+              maxlength="80"
+              placeholder="例如：低眉奉茶輕笑，試探問起前朝舊事..."
+              class="flex-1 min-w-0 h-10 bg-[#10090d] border border-[#e5c17b]/40 rounded-xl px-3 text-xs text-[#fff3dc] focus:outline-none focus:border-[#f5d693]"
+            />
+            <button
+              type="button"
+              onclick="submitCustomDialogue()"
+              class="h-10 px-3.5 rounded-xl btn-royal text-xs font-bold text-[#fff4d8] nowrap-chip"
+            >
+              開口回應
+            </button>
+          </div>
+          <div class="flex justify-end">
+            <button
+              id="btn-end-dialogue"
+              type="button"
+              onclick="concludeCurrentScene()"
+              class="hidden px-3 py-1 rounded-lg btn-palace text-[11px] text-[#e5c17b] nowrap-chip"
+            >
+              ✨ 結束此段互動・寫入記憶結算
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ==================== 3. 彈窗系統 ==================== -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-lg max-h-[86dvh] bg-[#1a1016] border border-[#e5c17b]/45 rounded-2xl flex flex-col overflow-hidden shadow-2xl animate-fade-up">
+      <div class="px-4 py-3 border-b border-[#e5c17b]/25 flex items-center justify-between bg-[#22141c]">
+        <h2 id="modal-title" class="text-sm font-bold text-[#f3d492] tracking-wider truncate pr-2">標題</h2>
+        <button type="button" onclick="closeModal()" class="w-7 h-7 rounded-lg btn-palace text-xs text-[#e5c17b] flex items-center justify-center nowrap-chip">✕</button>
+      </div>
+      <div id="modal-body" class="p-4 overflow-y-auto space-y-3 text-xs leading-relaxed">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 零、 PWA 獨立應用程式（Web App Manifest + SVG Icon + Service Worker）初始化
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    function setupPwaSubsystem() {
+      // 1. 生成專屬古風「深絳金紋鳳凰印璽」SVG App Icon
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <defs>
+          <radialGradient id="bg" cx="50%" cy="40%" r="65%">
+            <stop offset="0%" stop-color="#4d1424"/>
+            <stop offset="100%" stop-color="#14090c"/>
+          </radialGradient>
+          <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff1cf"/>
+            <stop offset="50%" stop-color="#e5c17b"/>
+            <stop offset="100%" stop-color="#b98636"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+        <rect x="26" y="26" width="460" height="460" rx="92" fill="none" stroke="url(#gold)" stroke-width="8" stroke-opacity="0.75"/>
+        <circle cx="256" cy="256" r="165" fill="none" stroke="url(#gold)" stroke-width="4" stroke-dasharray="12 8" stroke-opacity="0.6"/>
+        <text x="256" y="236" font-size="112" font-weight="900" fill="url(#gold)" text-anchor="middle" font-family="serif">鳳唳</text>
+        <text x="256" y="346" font-size="96" font-weight="900" fill="url(#gold)" text-anchor="middle" font-family="serif">九霄</text>
+      </svg>`;
+
+      const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+      const favLink = document.getElementById('pwa-favicon');
+      const appleLink = document.getElementById('pwa-apple-icon');
+      if (favLink) favLink.href = iconDataUrl;
+      if (appleLink) appleLink.href = iconDataUrl;
+
+      // 2. 動態注入標準 Web App Manifest（啟用網址列下載圖示與 standalone 全螢幕模式）
+      try {
+        const startUrl = window.location.href.split('#')[0];
+        const manifestObj = {
+          name: '深宮浮生錄：鳳唳九霄',
+          short_name: '深宮浮生錄',
+          description: '唯美古風乙女宮鬥 RPG｜燭下問心繪鳳姿，伴君試探破迷局',
+          start_url: startUrl,
+          scope: './',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#14090c',
+          theme_color: '#14090c',
+          icons: [
+            { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) manifestLink.href = manifestUrl;
+      } catch (e) {}
+
+      // 3. 註冊標準 Blob Service Worker（滿足 Chrome / Samsung Internet PWA 可安裝條件）
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        try {
+          const swCode = `
+            self.addEventListener('install', (e) => { self.skipWaiting(); });
+            self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
+            self.addEventListener('fetch', (e) => {
+              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        } catch (e) {}
+      }
+
+      // 4. 監聽原生一鍵安裝事件（beforeinstallprompt）
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const label = document.getElementById('btn-pwa-install-label');
+        if (label) label.textContent = '一鍵安裝至手機桌面（獨立 App）';
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        const btn = document.getElementById('btn-pwa-install');
+        if (btn) btn.classList.add('hidden');
+        showToast('🎉 《深宮浮生錄》已成功安裝至您的應用程式螢幕！');
+      });
+    }
+
+    async function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+        }
+        return;
+      }
+      // 若為 iOS Safari 或瀏覽器尚未自動觸發 prompt，開啟圖文安裝教學彈窗
+      openModal('pwa_guide');
+    }
+
+    // =========================================================================
+    // 一、 核心世界觀資料庫：動態朝代、隱性帝后性格、六大家世、燭下問心測驗
+    // =========================================================================
+    const DYNASTY_POOL = [
+      { era: '景明', emperor: '蕭景珩', empressDowager: '周太后（徽柔）', desc: '海晏河清之世，宗室與世家暗流湧動' },
+      { era: '永熙', emperor: '李承煜', empressDowager: '沈太后（明懿）', desc: '新帝登基三載，朝堂新舊勢力交鋒正烈' },
+      { era: '天啟', emperor: '趙元朔', empressDowager: '顧太后（慈安）', desc: '北境初定，後宮六局皆繫前朝軍功' },
+      { era: '昭寧', emperor: '慕容燼', empressDowager: '謝太后（端敬）', desc: '文治鼎盛之朝，禮法森嚴而暗藏機鋒' },
+      { era: '乾元', emperor: '宇文拓', empressDowager: '獨孤太后（昭聖）', desc: '鐵血開疆之世，天家最重子嗣與忠誠' }
+    ];
+
+    const EMPEROR_PERSONALITIES = [
+      {
+        id: 'suspicious',
+        trueName: '多疑深沉・權衡帝王',
+        surfaceHint: '神色莫測，喜怒不形於色，目光總帶著幾分審度，對過度殷勤與前朝私情極為警覺',
+        likes: ['silent_company', 'subtle_insight', 'humble_retreat', 'soup_light', 'outing_observe'],
+        dislikes: ['pillow_wind', 'arrogant_boast', 'soup_tonic'],
+        clueSnippets: [
+          '他聽見你提及前朝親族時，指尖在玉扳指上頓了頓，眼底閃過一絲冷意。',
+          '你不爭不搶、只靜靜陪坐時，他緊繃的肩線反而微微放鬆了些許。',
+          '他似乎對過度殷勤與補藥格外警覺，反倒欣賞點到為止的通透。'
+        ]
+      },
+      {
+        id: 'scholar',
+        trueName: '風雅慕才・文人天子',
+        surfaceHint: '氣度溫潤如玉，案頭常伴古籍墨香，眉宇間有幾分清貴，厭惡脂粉俗氣與後宮爭風',
+        likes: ['literary_talk', 'read_together', 'soup_tea', 'outing_poetry', 'rain_heart'],
+        dislikes: ['vulgar_flatter', 'pillow_wind', 'crude_scheme'],
+        clueSnippets: [
+          '你隨口化用的一句前人詩詞，令他眸光微亮，連聲讚了句「知音難覓」。',
+          '比起脂粉濃香與刻意撒嬌，他更愛與你對弈品茗、談論書畫意境。',
+          '當你在枕畔說起別宮是非時，他眉心微蹙，顯然厭煩俗務擾了清興。'
+        ]
+      },
+      {
+        id: 'tyrant',
+        trueName: '霸道專寵・鐵血雄主',
+        surfaceHint: '龍威凜冽，眼神銳利如鷹，舉手投足皆是不容置疑的帝王霸氣，偏愛鮮活帶刺之人',
+        likes: ['play_hard_to_get', 'bold_honesty', 'outing_archery', 'soup_meat', 'cling_vulnerable'],
+        dislikes: ['timid_preach', 'humble_retreat'],
+        clueSnippets: [
+          '你大膽推拒或欲擒故縱時，他非但沒怒，反而低笑一聲，眼底燃起征服之意。',
+          '在西苑圍場見你敢拉弓策馬，他朗聲大笑，當場解下披風罩在你肩上。',
+          '他不喜唯唯諾諾的說教，越是鮮活帶刺、敢在他面前真情流露，越得他偏愛。'
+        ]
+      },
+      {
+        id: 'filial',
+        trueName: '孝順重禮・守成仁君',
+        surfaceHint: '舉止端方有度，言談常念及慈寧宮與祖宗家法，溫厚中帶著威儀，最重賢良孝道',
+        likes: ['mention_dowager', 'virtuous_grace', 'soup_tonic', 'read_together', 'rain_heart'],
+        dislikes: ['disrespect_rules', 'play_hard_to_get'],
+        clueSnippets: [
+          '聽聞你晨昏定省從不懈怠、還親手抄經獻予太后，他看你的眼神柔和了許多。',
+          '你端莊得體、進退有據的模樣，正合他心中「賢妃內助」的期許。',
+          '若在他面前使小性子推託侍寢，他只覺有失體統，轉身便去了別宮。'
+        ]
+      },
+      {
+        id: 'aloof',
+        trueName: '孤僻厭世・冷情帝王',
+        surfaceHint: '眉目疏離清冷，彷彿置身萬人之上卻又孤身一人，極難走進心扉，唯有真心陪伴能融化堅冰',
+        likes: ['silent_company', 'rain_heart', 'soup_light', 'outing_observe', 'subtle_insight'],
+        dislikes: ['noisy_flatter', 'pillow_wind', 'arrogant_boast'],
+        clueSnippets: [
+          '你沒有多言一句奉承，只是安靜替他披上外袍、守在廊下，他竟破天荒握住了你的手。',
+          '他厭倦了滿宮算計與虛情假意，任何刻意的討好都會讓他立刻築起高牆。',
+          '唯有在雨夜或無人之處卸下防備的片刻，你才窺見他心底深藏的孤寂。'
+        ]
+      }
+    ];
+
+    const DOWAGER_PERSONALITIES = [
+      {
+        id: 'strict_ritual',
+        trueName: '嚴謹守禮・宗法太后',
+        surfaceHint: '端坐鳳座，珠翠紋絲不動，目光掃過眾妃時自帶不怒自威的規矩氣場，最忌逾矩輕浮',
+        likes: ['ritual_humble', 'copy_sutra', 'family_honor'],
+        dislikes: ['flashy_dress', 'sharp_tongue'],
+        clueSnippets: [
+          '太后見你行禮標準、衣飾素雅不逾矩，微微頷首：「總算有個懂規矩的。」',
+          '她最看重祖宗家法與嫡庶尊卑，半點輕浮張揚都入不了她的眼。'
+        ]
+      },
+      {
+        id: 'smiling_dagger',
+        trueName: '慈眉善目・笑裡藏刀',
+        surfaceHint: '總是笑吟吟地撥著佛珠，語氣和煦如春風，卻讓人摸不透話裡深意，最擅六宮權力制衡',
+        likes: ['clever_balance', 'tea_tribute', 'subtle_warning'],
+        dislikes: ['naive_honesty', 'over_ambitious'],
+        clueSnippets: [
+          '太后笑著替你理了理鬢角，語氣慈愛，話鋒卻悄無聲息試探你與前朝的往來。',
+          '她把六宮制衡玩弄於股掌之間，太蠢或太露鋒芒的人都活不過三巡。'
+        ]
+      },
+      {
+        id: 'protective_fierce',
+        trueName: '護短偏心・霸氣太后',
+        surfaceHint: '神態慵懶卻眼神犀利，對順眼之人極盡袒護，對看不慣者懶得敷衍，最盼皇家開枝散葉',
+        likes: ['bold_loyalty', 'royal_heir', 'frank_talk'],
+        dislikes: ['hypocrisy', 'weak_crying'],
+        clueSnippets: [
+          '見你被高位嬪妃刁難卻不卑不亢頂了回去，太后眼底竟閃過一絲讚賞：「有點脾氣，哀家喜歡。」',
+          '她最盼皇家開枝散葉，只要能替皇室誕下龍裔、又合她眼緣，她便敢替你撐腰。'
+        ]
+      },
+      {
+        id: 'buddhist_aloof',
+        trueName: '心灰意冷・佛堂避世',
+        surfaceHint: '素衣淡妝，手捻沉香木念珠，對後宮爭奇鬥豔興致缺缺，唯獨偏愛清淨抄經與慈悲善念',
+        likes: ['copy_sutra', 'peaceful_tea', 'kind_mercy'],
+        dislikes: ['gossip_fight', 'flashy_dress'],
+        clueSnippets: [
+          '你帶去的手抄心經與清茶，讓久居佛堂的太后難得展顏，留你多坐了半盞茶工夫。',
+          '她厭倦了半生宮鬥，若在你身上聞到血腥算計味，便會立刻閉目送客。'
+        ]
+      }
+    ];
+
+    const FAMILIES = [
+      { id: 'general', name: '鎮國將軍府', desc: '手握重兵，起始「貴人」，威望高但易遭帝王忌憚', startRankIdx: 3, favor: 28, prestige: 45, scheming: 20, grace: 25 },
+      { id: 'premier', name: '清流宰輔世家', desc: '書香門第，起始「貴人」，才情出眾且深諳朝局', startRankIdx: 3, favor: 30, prestige: 35, scheming: 35, grace: 40 },
+      { id: 'duke', name: '皇親國公府', desc: '太后母族遠親，起始「常在」，慈寧宮天然有幾分香火情', startRankIdx: 2, favor: 25, prestige: 30, scheming: 30, grace: 35 },
+      { id: 'jiangnan', name: '江南鹽商巨賈', desc: '富可敵國，起始「常在」，銀兩充裕便於打點六宮', startRankIdx: 2, favor: 22, prestige: 20, scheming: 40, grace: 30 },
+      { id: 'imperial_doc', name: '太醫院世家', desc: '精通藥理，起始「答應」，識破毒計與保胎能力極強', startRankIdx: 1, favor: 20, prestige: 15, scheming: 35, grace: 45 },
+      { id: 'fallen_official', name: '罪臣落魄之女', desc: '戴罪入宮，起始「官女子」，步步維艱卻最易激起逆襲之心', startRankIdx: 0, favor: 15, prestige: 10, scheming: 45, grace: 30 }
+    ];
+
+    const RANKS = [
+      { idx: 0, title: '從八品・官女子', short: '官女子', palace: '辛者庫旁・陋室', majorCeremony: false, attirePrompt: 'simple pale plum-blossom cotton-silk palace maiden dress, delicate minimal silver hairpin, unadorned pure youthful beauty' },
+      { idx: 1, title: '正八品・答應', short: '答應', palace: '儲秀宮・後院', majorCeremony: false, attirePrompt: 'soft celadon and ivory silk Hanfu ruqun palace dress, pearl hairpin, gentle modest elegance' },
+      { idx: 2, title: '正七品・常在', short: '常在', palace: '儲秀宮・偏殿', majorCeremony: false, attirePrompt: 'warm peach-blossom and crimson-trimmed silk palace dress, jade hair ornaments, graceful noble maiden' },
+      { idx: 3, title: '正六品・貴人', short: '貴人', palace: '延禧宮・東配殿', majorCeremony: false, attirePrompt: 'rich crimson and gold-embroidered silk palace gown, golden filigree hairpins with red tassels, poised aristocratic beauty' },
+      { idx: 4, title: '正五品・嬪', short: '嬪', palace: '長春宮・主殿（一宮主位）', majorCeremony: true, attirePrompt: 'luxurious imperial crimson and gold brocade palace court dress, ornate golden phoenix hairpins and jade pendants, dignified chief palace mistress' },
+      { idx: 5, title: '從四品・妃', short: '妃', palace: '永壽宮・正殿', majorCeremony: false, attirePrompt: 'regal scarlet and deep burgundy silk gown with gold peony embroidery, dazzling golden hair crown with dangling pearls' },
+      { idx: 6, title: '正二品・貴妃', short: '貴妃', palace: '翊坤宮・正殿（協理六宮）', majorCeremony: true, attirePrompt: 'opulent imperial crimson-gold layered silk court robe with intricate gold thread phoenix motifs, magnificent golden phoenix coronet with rubies and pearls' },
+      { idx: 7, title: '從一品・皇貴妃', short: '皇貴妃', palace: '承乾宮・正殿（副后之尊）', majorCeremony: false, attirePrompt: 'supreme crimson and imperial gold ceremonial silk gown, grand golden phoenix diadem, breathtaking sovereign aura' },
+      { idx: 8, title: '中宮・皇后', short: '皇后', palace: '坤寧宮・正殿（母儀天下）', majorCeremony: true, attirePrompt: 'the Empress supreme ceremonial vermilion and gold phoenix robe, dazzling imperial golden phoenix crown with pearl tassels, ultimate majestic grace' }
+    ];
+
+    const SOUL_QUIZ = [
+      {
+        title: '第一問：紫禁初雪',
+        question: '入宮前夜，窗外飄起初雪。母親為你梳妝時輕嘆深宮寂寞，你望著銅鏡中的自己，心中所念為何？',
+        options: [
+          { label: '「既入朱門，便要一步步走到最高處，無人能再欺我家族。」', style: 'fiery', stylePrompt: 'sharp captivating phoenix eyes, confident seductive smirk, fiery crimson and gold aesthetic', bonus: { scheming: 10, favor: 5 } },
+          { label: '「願得一心人，白首不相離；若天家無情，便守好本心靜看雲捲雲舒。」', style: 'scholar', stylePrompt: 'gentle poetic gaze, serene melancholic elegance, tranquil classical posture', bonus: { grace: 12, favor: 5 } },
+          { label: '「謹言慎行，步步為營，不求最盛之寵，但求在波譎雲詭中笑到最後。」', style: 'wise', stylePrompt: 'calm intelligent starry eyes, subtle composed smile, dignified classical poise', bonus: { scheming: 8, prestige: 8 } }
+        ]
+      },
+      {
+        title: '第二問：初見鋒芒',
+        question: '入宮首日請安，位份高你兩級的妃嬪故意打翻茶盞弄濕你的裙擺，滿殿目光齊聚，你會如何應對？',
+        options: [
+          { label: '微笑福身謝罪，順勢以詩詞自嘲化解尷尬，反襯對方氣量狹小。', style: 'scholar', stylePrompt: 'refined scholarly aura, graceful upright posture', bonus: { grace: 8, prestige: 4 } },
+          { label: '垂眸示弱紅了眼眶，恰到好處讓路過的御前總管看見這一幕。', style: 'fiery', stylePrompt: 'alluring vulnerable yet calculating expression, tear-glistening eyes', bonus: { favor: 8, scheming: 4 } },
+          { label: '神色平靜退後半步，不卑不亢行標準大禮，暗中記下她貼身宮女的模樣。', style: 'wise', stylePrompt: 'cool composed noble demeanor, steady gaze', bonus: { scheming: 10 } }
+        ]
+      },
+      {
+        title: '第三問：伴君之道',
+        question: '若得聖上召見伴駕，夜深燈下，你最傾向以何種姿態留在君王記憶裡？',
+        options: [
+          { label: '紅袖添香、默契無聲，做他疲憊時唯一不必設防的港灣。', style: 'wise', stylePrompt: 'warm candlelight glow on porcelain skin, tender serene look', bonus: { favor: 6, grace: 6 } },
+          { label: '明豔張揚、敢言敢笑，成為滿宮規矩裡最鮮活奪目的那一抹亮色。', style: 'fiery', stylePrompt: 'radiant dazzling beauty, vivid crimson lips, dramatic golden candlelight', bonus: { favor: 10 } },
+          { label: '才情傾世、琴棋書畫皆通，與君王對弈論道，成為靈魂知音。', style: 'scholar', stylePrompt: 'ethereal classical beauty, ink-wash and golden silk ambience', bonus: { grace: 12 } }
+        ]
+      },
+      {
+        title: '第四問：鳳凰涅槃',
+        question: '若有一日身陷絕境、全宮皆以為你再無翻身之日，你憑藉什麼絕地反擊？',
+        options: [
+          { label: '憑平日暗中織就的人脈與握在手中的致命把柄，一擊必殺。', style: 'fiery', stylePrompt: 'queenly commanding aura, subtle proud tilt of chin', bonus: { scheming: 10, prestige: 4 } },
+          { label: '憑洞悉帝王與太后心性的通透，在御前一句話扭轉聖心。', style: 'wise', stylePrompt: 'deep insightful eyes, tranquil sovereign grace', bonus: { favor: 8, scheming: 6 } },
+          { label: '憑清白風骨與久病成醫的藥理底牌，洗盡冤屈鳳唳九霄。', style: 'scholar', stylePrompt: 'pure resilient beauty, glowing golden-red imperial halo', bonus: { grace: 8, prestige: 6 } }
+        ]
+      }
+    ];
+
+    const SURNAME_POOL = ['沈', '蘇', '葉', '顧', '林', '柳', '謝', '溫', '陸', '宋', '楚', '雲', '江', '白', '裴', '阮'];
+    const GIVEN_POOL = ['清漪', '若微', '知夏', '晚晴', '疏影', '昭華', '凝霜', '錦瑟', '明月', '南星', '映雪', '青鸞', '婉寧', '書禾', '聽雨', '雲舒'];
+
+    const PALACE_LOCATIONS = [
+      { id: 'yuhuayuan', name: '御花園・澄瑞亭', desc: '繁花錦簇，最易偶遇聖駕與各宮妃嬪' },
+      { id: 'taiyechi', name: '太液池・千鯉橋', desc: '水波瀲灩，夜風微涼，適合暗中密談' },
+      { id: 'taiyiyuan', name: '太醫院・百草堂', desc: '探聽各宮脈案、求取安胎或秘製香丸' },
+      { id: 'shangyiju', name: '尚衣局・錦繡坊', desc: '裁製新裝、打點掌事姑姑打探風聲' },
+      { id: 'baohuadian', name: '寶華殿・佛堂', desc: '焚香祈福、抄經靜心，偶遇太后親信' },
+      { id: 'jingfang', name: '敬事房・宮門外', desc: '打探綠頭牌動向與各宮得寵虛實' },
+      { id: 'lenggong', name: '冷宮外牆・梧桐巷', desc: '荒草萋萋，卻藏著前朝與廢妃的陳年秘辛' },
+      { id: 'changchun', name: '翊坤宮・廊外', desc: '盛寵貴妃居所，風光無限亦危機四伏' }
+    ];
+
+    // =========================================================================
+    // 二、 唯美 AI 古風二次元 3:4 半身立繪穩定雙管線引擎
+    // =========================================================================
+    const IMAGE_MODELS = [
+      'gemini-3.1-flash-image',
+      'gemini-3.1-flash-lite-image'
+    ];
+    const STRICT_ANATOMY_GUARD = 'single solo character, centered vertical 3:4 half-body portrait (waist-up), symmetrical delicate facial features, crisp golden hairpins and buyao ornaments, both hands resting naturally and gracefully folded at waist or tucked neatly inside wide silk sleeves, holding no objects or props, strictly two arms and two hands max, anatomically accurate hands, no extra arms, no extra hands, no mutated fingers, no severed limbs, no text, no watermark';
+
+    function getFallbackArtDataUrl(role) {
+      const themes = {
+        player: { c1: '#591627', c2: '#1a0c12', gold: '#f3d492', title: '鳳姿初綻' },
+        emperor: { c1: '#4a3212', c2: '#140e08', gold: '#ffe39c', title: '九五至尊' },
+        dowager: { c1: '#351c47', c2: '#120a18', gold: '#e9d5ff', title: '慈寧懿德' },
+        rival: { c1: '#54182d', c2: '#16090e', gold: '#fecdd3', title: '六宮傾城' }
+      };
+      const t = themes[role] || themes.player;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
+        <defs>
+          <radialGradient id="g" cx="50%" cy="38%" r="60%">
+            <stop offset="0%" stop-color="${t.c1}"/>
+            <stop offset="100%" stop-color="${t.c2}"/>
+          </radialGradient>
+        </defs>
+        <rect width="600" height="800" fill="url(#g)"/>
+        <rect x="36" y="36" width="528" height="728" rx="28" fill="none" stroke="${t.gold}" stroke-opacity="0.35" stroke-width="2"/>
+        <circle cx="300" cy="340" r="165" fill="none" stroke="${t.gold}" stroke-opacity="0.25" stroke-width="1.5"/>
+        <text x="300" y="335" font-size="28" fill="${t.gold}" text-anchor="middle" font-family="serif" letter-spacing="8">${t.title}</text>
+        <text x="300" y="378" font-size="14" fill="#e8d5c0" fill-opacity="0.75" text-anchor="middle" font-family="serif" letter-spacing="3">可點右下角重繪丹青立繪</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    async function callGeminiImageStable(promptText) {
+      for (let mIdx = 0; mIdx < IMAGE_MODELS.length; mIdx++) {
+        const modelName = IMAGE_MODELS[mIdx];
+        const apiKey = '';
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+
+        const payload = modelName === 'gemini-3.1-flash-image'
+          ? {
+              contents: [{
+                role: 'user',
+                parts: [{ text: promptText }]
+              }],
+              generationConfig: {
+                responseModalities: ['IMAGE'],
+                imageConfig: { aspectRatio: '3:4' }
+              }
+            }
+          : {
+              contents: [{
+                parts: [{ text: promptText }]
+              }],
+              generationConfig: {
+                responseModalities: ['TEXT', 'IMAGE']
+              }
+            };
+
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const resp = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+            const parts = data?.candidates?.[0]?.content?.parts || [];
+            const imgPart = parts.find(p => (p.inlineData && p.inlineData.data) || (p.inline_data && p.inline_data.data));
+            if (imgPart) {
+              const rawInline = imgPart.inlineData || imgPart.inline_data;
+              const mime = rawInline.mimeType || rawInline.mime_type || 'image/png';
+              return `data:${mime};base64,${rawInline.data}`;
+            }
+          } catch (err) {
+            await new Promise(r => setTimeout(r, 900 * (attempt + 1)));
+          }
+        }
+      }
+      return null;
+    }
+
+    function verifyImageLoadable(dataUrl) {
+      return new Promise(resolve => {
+        if (!dataUrl) return resolve(false);
+        const testImg = new Image();
+        testImg.onload = () => resolve(true);
+        testImg.onerror = () => resolve(false);
+        testImg.src = dataUrl;
+      });
+    }
+
+    let isGeneratingPortrait = false;
+
+    async function generatePlayerPortrait(isPromotionUpgrade = false) {
+      if (!gameState || isGeneratingPortrait) return false;
+      isGeneratingPortrait = true;
+
+      const overlay = document.getElementById('portrait-loading-overlay');
+      const loadText = document.getElementById('portrait-loading-text');
+      const imgEl = document.getElementById('stage-portrait-img');
+      const rerollBtn = document.getElementById('btn-reroll-portrait');
+
+      if (rerollBtn) rerollBtn.disabled = true;
+
+      const rank = RANKS[gameState.player.rankIdx];
+      const stylePrompt = gameState.player.visualStylePrompt || 'captivating classical Chinese noble beauty, phoenix eyes, graceful gentle smile';
+      const faceSeedDesc = gameState.player.faceIdentityDesc ||
+        `young Chinese imperial palace beauty, porcelain skin, delicate willow-leaf eyebrows, expressive dark eyes, rosy lips, intricate traditional Chinese updo hairstyle with golden hairpins`;
+
+      gameState.player.faceIdentityDesc = faceSeedDesc;
+
+      const fullPrompt = isPromotionUpgrade
+        ? `Masterpiece Chinese historical otome visual novel character portrait, vertical 3:4 aspect ratio, ${faceSeedDesc}, keeping the exact same facial features and identity while upgrading attire to ${rank.attirePrompt}, ${stylePrompt}, warm golden palace lantern lighting, ultra-detailed anime-inspired painterly ink and gold illustration, ${STRICT_ANATOMY_GUARD}`
+        : `Masterpiece Chinese historical otome visual novel character portrait, vertical 3:4 aspect ratio, ${faceSeedDesc}, wearing ${rank.attirePrompt}, ${stylePrompt}, warm crimson and golden candlelight palace interior background with soft bokeh, ultra-detailed painterly anime aesthetic, ${STRICT_ANATOMY_GUARD}`;
+
+      if (overlay) {
+        loadText.textContent = isPromotionUpgrade
+          ? `尚衣局已奉旨趕製【${rank.short}】新裝，正為小主重繪華服盛顏……`
+          : '御前畫師正以工筆重彩繪製小主唯美立繪……';
+        overlay.classList.remove('hidden');
+      }
+
+      let success = false;
+      try {
+        const dataUrl = await callGeminiImageStable(fullPrompt);
+        const valid = await verifyImageLoadable(dataUrl);
+        if (valid) {
+          gameState.portraits.player = dataUrl;
+          if (!gameState.currentScene) {
+            imgEl.src = dataUrl;
+          }
+          saveGame();
+          success = true;
+        } else if (!gameState.portraits.player) {
+          imgEl.src = getFallbackArtDataUrl('player');
+        }
+      } finally {
+        isGeneratingPortrait = false;
+        if (overlay) overlay.classList.add('hidden');
+        updateRerollButtonUI();
+      }
+      return success;
+    }
+
+    async function ensureRolePortrait(role) {
+      if (!gameState) return;
+      const imgEl = document.getElementById('stage-portrait-img');
+      if (role === 'player') {
+        imgEl.src = gameState.portraits.player || getFallbackArtDataUrl('player');
+        return;
+      }
+      if (gameState.portraits[role]) {
+        imgEl.src = gameState.portraits[role];
+        return;
+      }
+
+      imgEl.src = getFallbackArtDataUrl(role);
+      const rolePrompts = {
+        emperor: `Masterpiece Chinese historical otome visual novel male lead portrait, vertical 3:4 aspect ratio, handsome young Chinese Emperor, sharp noble brows, deep unreadable dark eyes, wearing black and imperial gold dragon-embroidered silk robe and jade hair crown, warm golden palace study candlelight, ultra-detailed painterly anime aesthetic, ${STRICT_ANATOMY_GUARD}`,
+        dowager: `Masterpiece Chinese historical otome visual novel portrait, vertical 3:4 aspect ratio, dignified noble Empress Dowager in her late 40s, timeless aristocratic beauty, wearing deep purple and gold phoenix silk robe, jade hairpin, serene Ci-Ning palace hall, ultra-detailed painterly anime aesthetic, ${STRICT_ANATOMY_GUARD}`,
+        rival: `Masterpiece Chinese historical otome visual novel portrait, vertical 3:4 aspect ratio, glamorous Chinese imperial consort, captivating almond eyes, wearing opulent crimson and peony-embroidered silk palace gown with golden hairpins, imperial garden pavilion background, ultra-detailed painterly anime aesthetic, ${STRICT_ANATOMY_GUARD}`
+      };
+
+      const prompt = rolePrompts[role];
+      if (!prompt) return;
+      const url = await callGeminiImageStable(prompt);
+      const valid = await verifyImageLoadable(url);
+      if (valid) {
+        gameState.portraits[role] = url;
+        if (gameState.currentScene && gameState.currentScene.portraitRole === role) {
+          imgEl.src = url;
+        }
+        saveGame();
+      }
+    }
+
+    async function manualRegeneratePlayerPortrait() {
+      if (!gameState || isGeneratingPortrait) return;
+      if (gameState.portraitRerollsLeft <= 0) {
+        showToast('本局 3 次重繪機會已用盡，晉升重要位份時將自動換裝重繪！');
+        return;
+      }
+
+      const ok = await generatePlayerPortrait(false);
+      if (ok) {
+        gameState.portraitRerollsLeft = Math.max(0, gameState.portraitRerollsLeft - 1);
+        updateRerollButtonUI();
+        saveGame();
+        showToast(`✨ 唯美立繪已繪成！（本局剩餘 ${gameState.portraitRerollsLeft}/3 次重繪）`);
+      } else {
+        showToast('畫師筆墨稍有延遲，本次未扣除重繪次數，請再點擊「重繪」試試！');
+      }
+    }
+
+    function updateRerollButtonUI() {
+      const btn = document.getElementById('btn-reroll-portrait');
+      if (!btn || !gameState) return;
+      const left = gameState.portraitRerollsLeft;
+      btn.textContent = `🎨 重繪 (${left}/3)`;
+      btn.disabled = left <= 0 || isGeneratingPortrait;
+    }
+
+    // =========================================================================
+    // 二點五、 人物名牌倒三角箭頭（▾ / ▴）展開與收合詳閱邏輯
+    // =========================================================================
+    let isNameplateExpanded = false;
+
+    function toggleNameplateExpand(forceState = null) {
+      const moodEl = document.getElementById('stage-speaker-mood');
+      const extraEl = document.getElementById('stage-speaker-extra');
+      const arrowBtn = document.getElementById('btn-nameplate-arrow');
+      if (!moodEl || !arrowBtn) return;
+
+      isNameplateExpanded = typeof forceState === 'boolean' ? forceState : !isNameplateExpanded;
+
+      if (isNameplateExpanded) {
+        moodEl.classList.remove('truncate');
+        moodEl.classList.add('whitespace-normal', 'break-words');
+        arrowBtn.textContent = '▴';
+        arrowBtn.classList.add('bg-[#4b2333]', 'border-[#f5d693]');
+        if (extraEl && extraEl.innerHTML.trim() !== '') {
+          extraEl.classList.remove('hidden');
+        }
+      } else {
+        moodEl.classList.add('truncate');
+        moodEl.classList.remove('whitespace-normal', 'break-words');
+        arrowBtn.textContent = '▾';
+        arrowBtn.classList.remove('bg-[#4b2333]', 'border-[#f5d693]');
+        if (extraEl) {
+          extraEl.classList.add('hidden');
+        }
+      }
+    }
+
+    function updateNameplateExtraContent(role) {
+      const extraEl = document.getElementById('stage-speaker-extra');
+      if (!extraEl || !gameState) return;
+
+      if (role === 'emperor') {
+        const clues = gameState.discovery.emperorClues;
+        if (clues.length > 0) {
+          extraEl.innerHTML = `<div class="font-bold text-[#f3d492]">🔍 已探得聖心微表情筆記（${clues.length} 條）：</div>` +
+            clues.map(c => `<div>• ${c}</div>`).join('');
+        } else {
+          extraEl.innerHTML = `<div class="text-[#cbb8a6]">尚無伴駕筆記，請透過研墨、奉羹湯或對戲試探聖意。</div>`;
+        }
+      } else if (role === 'dowager') {
+        const clues = gameState.discovery.dowagerClues;
+        if (clues.length > 0) {
+          extraEl.innerHTML = `<div class="font-bold text-[#e9d5ff]">🔍 已探得慈寧觀察筆記（${clues.length} 條）：</div>` +
+            clues.map(c => `<div>• ${c}</div>`).join('');
+        } else {
+          extraEl.innerHTML = `<div class="text-[#cbb8a6]">尚無請安筆記，多赴慈寧宮請安可窺見太后喜惡。</div>`;
+        }
+      } else if (role === 'player') {
+        const p = gameState.player;
+        const rank = RANKS[p.rankIdx];
+        extraEl.innerHTML = `
+          <div>• 位份居所：${rank.title}（${rank.palace}）</div>
+          <div>• 宮廷聲望：${p.favor >= 75 ? '聖眷隆重・六宮側目' : p.favor >= 45 ? '聖心漸傾・穩步立足' : '初露頭角・靜待良機'}</div>
+        `;
+      } else {
+        extraEl.innerHTML = '';
+      }
+
+      if (isNameplateExpanded && extraEl.innerHTML.trim() !== '') {
+        extraEl.classList.remove('hidden');
+      } else {
+        extraEl.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 三、 遊戲全域狀態、創角與「燭下問心」四題測驗流程
+    // =========================================================================
+    let previewWorld = null;
+    let selectedFamilyId = 'premier';
+    let quizAnswers = [];
+    let currentQuizIdx = 0;
+    let gameState = null;
+
+    const SAVE_KEY = 'palace_rpg_v22_save';
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const content = document.getElementById('toast-content');
+      content.textContent = msg;
+      box.classList.remove('opacity-0', '-translate-y-3');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', '-translate-y-3');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 3000);
+    }
+
+    function generateDynamicWorld() {
+      const d = DYNASTY_POOL[Math.floor(Math.random() * DYNASTY_POOL.length)];
+      const empPers = EMPEROR_PERSONALITIES[Math.floor(Math.random() * EMPEROR_PERSONALITIES.length)];
+      const dowPers = DOWAGER_PERSONALITIES[Math.floor(Math.random() * DOWAGER_PERSONALITIES.length)];
+
+      const rivalTemplates = [
+        { name: '年世蘭', title: '華貴妃', personality: '驕橫跋扈・盛寵專房', relation: -35, power: 82, alive: true, scheming: 75 },
+        { name: '烏拉那拉・宜修', title: '皇后', personality: '端莊溫婉・深藏不露', relation: -10, power: 90, alive: true, scheming: 88 },
+        { name: '甄玉嬈', title: '莞嬪', personality: '才情絕豔・冰雪聰明', relation: 10, power: 65, alive: true, scheming: 72 },
+        { name: '安陵容', title: '鸝答應', personality: '敏感多心・擅調香料', relation: 15, power: 32, alive: true, scheming: 68 },
+        { name: '沈眉莊', title: '惠貴人', personality: '氣節高華・端方持重', relation: 25, power: 55, alive: true, scheming: 45 }
+      ];
+
+      return {
+        era: d.era,
+        emperorName: d.emperor,
+        dowagerTitle: d.empressDowager,
+        eraDesc: d.desc,
+        emperorPersonality: empPers,
+        dowagerPersonality: dowPers,
+        rivals: rivalTemplates
+      };
+    }
+
+    function initSetupScreen() {
+      previewWorld = generateDynamicWorld();
+      renderWorldPreview();
+      renderFamilyGrid();
+      rollRandomName();
+
+      if (
+        localStorage.getItem(SAVE_KEY) ||
+        localStorage.getItem('palace_rpg_v21_save') ||
+        localStorage.getItem('palace_rpg_v20_save')
+      ) {
+        document.getElementById('continue-save-btn').classList.remove('hidden');
+      }
+    }
+
+    function rerollWorld() {
+      previewWorld = generateDynamicWorld();
+      renderWorldPreview();
+      showToast('已重鑄朝代年號與天家格局（帝后性情依然深藏未露）');
+    }
+
+    // 修正手機窄屏下左側標籤折行問題（使用 world-label-col 固定單行不折斷）
+    function renderWorldPreview() {
+      const box = document.getElementById('world-preview-box');
+      box.innerHTML = `
+        <div class="flex items-start justify-between gap-2 border-b border-[#e5c17b]/15 pb-1.5">
+          <span class="text-[#cbb8a6] world-label-col">朝代年號</span>
+          <span class="font-bold text-[#ffe6b3] text-right leading-snug">【${previewWorld.era}朝】${previewWorld.eraDesc}</span>
+        </div>
+        <div class="flex items-start justify-between gap-2 border-b border-[#e5c17b]/15 pb-1.5">
+          <span class="text-[#cbb8a6] world-label-col">當今聖上</span>
+          <span class="font-bold text-[#ffd289] text-right leading-snug">${previewWorld.emperorName}・<span class="text-[#b8a398] font-normal">聖心難測（待君探察）</span></span>
+        </div>
+        <div class="flex items-start justify-between gap-2">
+          <span class="text-[#cbb8a6] world-label-col">慈寧太后</span>
+          <span class="font-bold text-[#e6c7ff] text-right leading-snug">${previewWorld.dowagerTitle}・<span class="text-[#b8a398] font-normal">深不可測（待君揣度）</span></span>
+        </div>
+      `;
+    }
+
+    function rollRandomName() {
+      const s = SURNAME_POOL[Math.floor(Math.random() * SURNAME_POOL.length)];
+      const g = GIVEN_POOL[Math.floor(Math.random() * GIVEN_POOL.length)];
+      document.getElementById('player-name-input').value = s + g;
+    }
+
+    function renderFamilyGrid() {
+      const grid = document.getElementById('family-grid');
+      grid.innerHTML = FAMILIES.map(f => {
+        const active = f.id === selectedFamilyId;
+        const rank = RANKS[f.startRankIdx];
+        return `
+          <button
+            type="button"
+            onclick="selectFamily('${f.id}')"
+            class="p-2.5 rounded-xl text-left border transition-all ${
+              active
+                ? 'bg-[#3c1927] border-[#f3d492] shadow-lg'
+                : 'bg-[#140c10]/85 border-[#e5c17b]/25 hover:border-[#e5c17b]/55'
+            }"
+          >
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold truncate ${active ? 'text-[#fff0cf]' : 'text-[#e8d5c0]'}">${f.name}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#26131b] text-[#e5c17b] nowrap-chip">${rank.short}</span>
+            </div>
+            <p class="text-[10px] text-[#b9a392] mt-1 line-clamp-2 leading-snug">${f.desc}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectFamily(id) {
+      selectedFamilyId = id;
+      renderFamilyGrid();
+    }
+
+    function rollRandomFamily() {
+      const f = FAMILIES[Math.floor(Math.random() * FAMILIES.length)];
+      selectedFamilyId = f.id;
+      renderFamilyGrid();
+      showToast(`已選定出身：【${f.name}】`);
+    }
+
+    function startSoulQuiz() {
+      quizAnswers = [];
+      currentQuizIdx = 0;
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = SOUL_QUIZ[currentQuizIdx];
+      document.getElementById('quiz-progress-title').textContent = `${q.title}（${currentQuizIdx + 1}/4）`;
+      document.getElementById('quiz-question-text').textContent = q.question;
+      const list = document.getElementById('quiz-options-list');
+      list.innerHTML = q.options.map((opt, idx) => `
+        <button
+          type="button"
+          onclick="answerQuiz(${idx})"
+          class="w-full p-3.5 rounded-xl btn-palace text-left text-xs text-[#fff1d6] leading-relaxed flex items-start gap-2.5"
+        >
+          <span class="text-[#e5c17b] font-bold shrink-0">◈</span>
+          <span>${opt.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function answerQuiz(optIdx) {
+      const q = SOUL_QUIZ[currentQuizIdx];
+      quizAnswers.push(q.options[optIdx]);
+      currentQuizIdx += 1;
+      if (currentQuizIdx < SOUL_QUIZ.length) {
+        renderQuizQuestion();
+      } else {
+        finalizeNewGameAfterQuiz();
+      }
+    }
+
+    function finalizeNewGameAfterQuiz() {
+      const rawName = document.getElementById('player-name-input').value.trim();
+      const playerName = rawName || '沈清漪';
+      const fam = FAMILIES.find(f => f.id === selectedFamilyId) || FAMILIES[1];
+
+      let favor = fam.favor;
+      let prestige = fam.prestige;
+      let scheming = fam.scheming;
+      let grace = fam.grace;
+      const styleSnippets = [];
+
+      quizAnswers.forEach(ans => {
+        if (ans.bonus.favor) favor += ans.bonus.favor;
+        if (ans.bonus.prestige) prestige += ans.bonus.prestige;
+        if (ans.bonus.scheming) scheming += ans.bonus.scheming;
+        if (ans.bonus.grace) grace += ans.bonus.grace;
+        if (ans.stylePrompt) styleSnippets.push(ans.stylePrompt);
+      });
+
+      gameState = {
+        world: JSON.parse(JSON.stringify(previewWorld)),
+        time: { year: 1, seasonIdx: 0, periodIdx: 0, totalTurns: 1 },
+        player: {
+          name: playerName,
+          family: fam,
+          rankIdx: fam.startRankIdx,
+          favor,
+          dowagerFavor: fam.id === 'duke' ? 35 : 20,
+          prestige,
+          scheming,
+          grace,
+          health: 100,
+          silver: fam.id === 'jiangnan' ? 300 : 100,
+          pregnant: false,
+          pregMonths: 0,
+          merits: 0,
+          visualStylePrompt: styleSnippets.join(', '),
+          faceIdentityDesc: ''
+        },
+        portraits: {
+          player: '',
+          emperor: '',
+          dowager: '',
+          rival: ''
+        },
+        portraitRerollsLeft: 3,
+        discovery: {
+          emperorClues: [],
+          emperorInteractionCount: 0,
+          emperorUnlocked: false,
+          dowagerClues: [],
+          dowagerInteractionCount: 0,
+          dowagerUnlocked: false
+        },
+        princes: [],
+        chronicle: {
+          events: [`${previewWorld.era}元年春上旬，${fam.name}之女「${playerName}」燭下問心後奉旨入宮，初封【${RANKS[fam.startRankIdx].title}】。`],
+          secretClues: [],
+          ceremonies: []
+        },
+        activeArc: {
+          volume: 1,
+          title: '第一卷・初入宮闈試聖心',
+          step: 0
+        },
+        actionsLeft: 2,
+        currentScene: null
+      };
+
+      document.getElementById('quiz-screen').classList.add('hidden');
+      saveGame();
+      enterGameUI();
+      generatePlayerPortrait(false);
+    }
+
+    function saveGame() {
+      if (!gameState) return;
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(gameState));
+      } catch (e) {}
+    }
+
+    function loadSavedGame() {
+      const raw =
+        localStorage.getItem(SAVE_KEY) ||
+        localStorage.getItem('palace_rpg_v21_save') ||
+        localStorage.getItem('palace_rpg_v20_save');
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.portraits) parsed.portraits = { player: '', emperor: '', dowager: '', rival: '' };
+        if (typeof parsed.portraitRerollsLeft !== 'number') parsed.portraitRerollsLeft = 3;
+        gameState = parsed;
+        enterGameUI();
+        if (!gameState.portraits.player) {
+          generatePlayerPortrait(false);
+        }
+        showToast('已續讀《深宮浮生錄》存檔');
+      } catch (e) {
+        showToast('存檔讀取異常，請重新開啟新局');
+      }
+    }
+
+    function enterGameUI() {
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      renderPalaceDrawer();
+      updateAllHUD();
+      updateRerollButtonUI();
+      setStageMode('free');
+    }
+
+    // =========================================================================
+    // 四、 主畫面 HUD 更新（無劇透極簡狀態欄）
+    // =========================================================================
+    const SEASONS = ['春', '夏', '秋', '冬'];
+    const PERIODS = ['上旬', '中旬', '下旬'];
+
+    function updateAllHUD() {
+      const { world, time, player, princes } = gameState;
+      const rank = RANKS[player.rankIdx];
+
+      document.getElementById('hud-date').textContent =
+        `${world.era}${time.year === 1 ? '元' : time.year}年・${SEASONS[time.seasonIdx]}・${PERIODS[time.periodIdx]}`;
+      document.getElementById('hud-palace').textContent = rank.palace;
+      document.getElementById('hud-status-badge').textContent = rank.title;
+      document.getElementById('hud-player-title').textContent = `${player.name}（${player.family.name}）`;
+
+      const princeBtn = document.getElementById('btn-prince-hall');
+      if (princes.length > 0) princeBtn.classList.remove('hidden');
+      else princeBtn.classList.add('hidden');
+
+      const pregTag = document.getElementById('stage-pregnancy-tag');
+      if (player.pregnant) {
+        pregTag.classList.remove('hidden');
+        pregTag.textContent = `🤰 懷有龍裔（第 ${player.pregMonths} 月）`;
+      } else {
+        pregTag.classList.add('hidden');
+      }
+
+      document.getElementById('action-points-label').textContent = `本旬尚可籌謀 ${gameState.actionsLeft} 次`;
+    }
+
+    function setStageMode(mode, portraitRole = 'player', locationText = null, speakerName = null, speakerMood = null) {
+      const freeStage = document.getElementById('free-action-stage');
+      const storyStage = document.getElementById('story-event-stage');
+      const rank = RANKS[gameState.player.rankIdx];
+      const rerollBtn = document.getElementById('btn-reroll-portrait');
+
+      toggleNameplateExpand(false);
+
+      if (mode === 'free') {
+        freeStage.classList.remove('hidden');
+        storyStage.classList.add('hidden');
+        rerollBtn.classList.remove('hidden');
+        ensureRolePortrait('player');
+        document.getElementById('stage-location-tag').textContent = `🏯 ${rank.palace}`;
+        document.getElementById('stage-speaker-name').textContent = `${gameState.player.name}・${rank.short}`;
+        document.getElementById('stage-speaker-mood').textContent =
+          gameState.discovery.emperorUnlocked
+            ? `已摸清聖上為【${gameState.world.emperorPersonality.trueName}】（點 ▾ 詳閱）`
+            : '聖心難測，靜待下一場交鋒試探（點 ▾ 詳閱）';
+        updateNameplateExtraContent('player');
+      } else {
+        freeStage.classList.add('hidden');
+        storyStage.classList.remove('hidden');
+        if (portraitRole === 'player') rerollBtn.classList.remove('hidden');
+        else rerollBtn.classList.add('hidden');
+        ensureRolePortrait(portraitRole);
+        if (locationText) document.getElementById('stage-location-tag').textContent = locationText;
+        if (speakerName) document.getElementById('stage-speaker-name').textContent = speakerName;
+        if (speakerMood) document.getElementById('stage-speaker-mood').textContent = speakerMood;
+        updateNameplateExtraContent(portraitRole);
+      }
+    }
+
+    function renderPalaceDrawer() {
+      const body = document.getElementById('palace-drawer-body');
+      body.innerHTML = PALACE_LOCATIONS.map(loc => `
+        <button
+          type="button"
+          onclick="visitLocation('${loc.id}')"
+          class="p-2 rounded-xl bg-[#130b10] border border-[#e5c17b]/25 hover:border-[#f3d492] text-left"
+        >
+          <div class="text-[11px] font-bold text-[#f3d492] truncate">${loc.name}</div>
+          <div class="text-[10px] text-[#b9a392] truncate mt-0.5">${loc.desc}</div>
+        </button>
+      `).join('');
+    }
+
+    function togglePalaceDrawer() {
+      const body = document.getElementById('palace-drawer-body');
+      const arrow = document.getElementById('palace-drawer-arrow');
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden');
+      arrow.textContent = isHidden ? '▲' : '▼';
+    }
+
+    // =========================================================================
+    // 五、 「聖心未卜」性格線索解鎖引擎
+    // =========================================================================
+    function recordEmperorClue(actionTag) {
+      const emp = gameState.world.emperorPersonality;
+      const disc = gameState.discovery;
+      disc.emperorInteractionCount += 1;
+
+      const isLike = emp.likes.includes(actionTag);
+      const isDislike = emp.dislikes.includes(actionTag);
+      const clueText = emp.clueSnippets[(disc.emperorInteractionCount - 1) % emp.clueSnippets.length];
+
+      if (clueText && !disc.emperorClues.includes(clueText)) {
+        disc.emperorClues.push(clueText);
+        gameState.chronicle.secretClues.push(`【聖心線索】${clueText}`);
+      }
+
+      let unlockedNow = false;
+      if (!disc.emperorUnlocked && (disc.emperorInteractionCount >= 4 || disc.emperorClues.length >= 3)) {
+        disc.emperorUnlocked = true;
+        unlockedNow = true;
+        gameState.chronicle.events.push(`【洞悉聖心】經多次伴駕試探，你終於看透當今聖上實乃「${emp.trueName}」！`);
+      }
+
+      updateNameplateExtraContent('emperor');
+      return { isLike, isDislike, clueText, unlockedNow };
+    }
+
+    function recordDowagerClue(actionTag) {
+      const dow = gameState.world.dowagerPersonality;
+      const disc = gameState.discovery;
+      disc.dowagerInteractionCount += 1;
+
+      const isLike = dow.likes.includes(actionTag);
+      const isDislike = dow.dislikes.includes(actionTag);
+      const clueText = dow.clueSnippets[(disc.dowagerInteractionCount - 1) % dow.clueSnippets.length];
+
+      if (clueText && !disc.dowagerClues.includes(clueText)) {
+        disc.dowagerClues.push(clueText);
+        gameState.chronicle.secretClues.push(`【慈寧線索】${clueText}`);
+      }
+
+      let unlockedNow = false;
+      if (!disc.dowagerUnlocked && disc.dowagerInteractionCount >= 3) {
+        disc.dowagerUnlocked = true;
+        unlockedNow = true;
+        gameState.chronicle.events.push(`【洞悉慈寧】經數度請安交手，你已摸清太后底色實乃「${dow.trueName}」！`);
+      }
+
+      updateNameplateExtraContent('dowager');
+      return { isLike, isDislike, clueText, unlockedNow };
+    }
+
+    // =========================================================================
+    // 六、 與皇帝的「六大多元化互動場景」＋多輪自由開口對戲
+    // =========================================================================
+    const EMPEROR_SCENES = {
+      yanmo: {
+        title: '【養心殿・深夜研墨試探】',
+        location: '🏯 養心殿・暖閣',
+        intro: () => `夜漏三更，養心殿內燭影搖紅。${gameState.world.emperorName}正批閱著加急奏摺，見你輕步入內，抬眸看了你一眼，並未言語，只將手邊未研勻的徽墨往你方向推了半分。`,
+        choices: [
+          { label: '靜靜磨墨遞茶，不發一言只作陪伴', tag: 'silent_company', text: '你垂眸細細研墨，動作輕緩無聲，只在茶盞微涼時悄然換上溫熱新茶。' },
+          { label: '借題發揮，低聲點出一句前朝時弊見解', tag: 'subtle_insight', text: '你瞥見案角河工摺子，輕聲道：「治水如治心，宜疏不宜堵，臣妾妄言了。」' },
+          { label: '嬌聲靠過去替他揉肩，順勢打聽華貴妃動向', tag: 'pillow_wind', text: '你軟語依偎過去，指尖搭上龍肩，試探問起近日六宮協理之事。' }
+        ]
+      },
+      soup: {
+        title: '【御前小膳房・親手奉羹湯】',
+        location: '🍵 養心殿・偏殿膳桌',
+        intro: () => `你親自在小膳房守了兩個時辰，提著食盒求見。${gameState.world.emperorName}放下硃筆，目光落在你微紅的指尖與青瓷湯盅上，神色莫辨。`,
+        choices: [
+          { label: '奉上「清火百合蓮子羹」（清淡養神）', tag: 'soup_light', text: '你揭開湯蓋，清雅蓮香四溢：「夜深火旺，臣妾不敢進大補之物，只燉了清心蓮子。」' },
+          { label: '奉上「十全鹿茸人參湯」（濃郁滋補）', tag: 'soup_tonic', text: '你雙手奉上金邊湯碗：「皇上日理萬機，這是臣妾按太醫院古方熬的補湯。」' },
+          { label: '奉上一碟「家鄉桂花酸梅小菜」（煙火氣息）', tag: 'soup_tea', text: '你笑盈盈擺上一碟爽口小菜：「山珍海味皇上吃膩了，嚐嚐臣妾家鄉開胃的酸梅吧。」' }
+        ]
+      },
+      outing: {
+        title: '【西苑圍場・微服並肩同遊】',
+        location: '🏹 西苑・秋狝獵場',
+        intro: () => `秋高氣爽，${gameState.world.emperorName}換下明黃龍袍，一襲玄色騎射勁裝立於白馬旁，回首望向隨駕而來的你，唇角勾起一抹難測弧度。`,
+        choices: [
+          { label: '接過雕花小弓策馬試射，英姿颯爽', tag: 'outing_archery', text: '你翻身上馬，挽弓搭箭射中百步外紅綢，回眸一笑明媚張揚。' },
+          { label: '陪他漫步林間溪畔，靜賞秋色不談宮務', tag: 'outing_observe', text: '你牽馬緩行在他身側半步之後，只看雲捲雲舒，絕口不提後宮瑣事。' },
+          { label: '即景賦詩一首，邀聖上對句品評', tag: 'outing_poetry', text: '你折下一枝紅楓，輕吟兩句秋興新詞，笑問皇上可能接出下聯。' }
+        ]
+      },
+      rain: {
+        title: '【廊下聽雨・偶遇交心時刻】',
+        location: '🎐 御花園・千秋亭廊下',
+        intro: () => `驟雨突至，宮人皆被屏退在十步之外。${gameState.world.emperorName}負手望著簷下如注雨簾，背影竟透出幾分孤絕之意。`,
+        choices: [
+          { label: '解下自己披風替他擋風，輕聲安撫', tag: 'rain_heart', text: '你走上前替他攏緊領口，低聲道：「高處不勝寒，在臣妾面前，您只是夫君。」' },
+          { label: '談起慈寧宮太后近日身體，盡顯賢良', tag: 'mention_dowager', text: '你溫聲說起上午去慈寧宮請安時太后的囑咐，字字句句皆為皇室著想。' },
+          { label: '故意退後半步保持君臣距離，若即若離', tag: 'play_hard_to_get', text: '你盈盈一福便欲告退：「雨大風涼，臣妾不敢久擾聖駕清淨。」' }
+        ]
+      },
+      night: {
+        title: '【紅燭暖帳・敬事房翻牌侍寢】',
+        location: '🌙 養心殿・龍床暖帳',
+        intro: () => `敬事房太監高唱一聲「宣——${gameState.player.name}小主侍寢」。紅燭高燒，龍涎香嫋嫋，${gameState.world.emperorName}掀開明黃帳幔，深邃目光鎖住了你。`,
+        choices: [
+          { label: '溫順依偎，紅袖添香伴讀夜話', tag: 'read_together', text: '你柔順依偎在聖上身側，細語溫存，替他解去一日朝政疲乏。' },
+          { label: '趁聖上心情尚可，枕畔吹風暗算宿敵', tag: 'pillow_wind', text: '你眼波流轉，假作無意提起某宮嬪妃近日越矩之事，試探聖上態度。' },
+          { label: '欲擒故縱，推說身子微恙不敢承恩', tag: 'play_hard_to_get', text: '你垂首咬唇，低聲道：「臣妾今日身子微恙，恐過了病氣給皇上……」' }
+        ]
+      },
+      confront: {
+        title: '【御前對質・危機自辯與反擊】',
+        location: '⚔️ 養心殿・正殿御座前',
+        intro: () => `殿內氣氛肅殺！宿敵當眾指證你暗中行巫蠱厭勝之術，證物就擺在御案之下。${gameState.world.emperorName}面沉如水，冷冷看向跪在殿中的你：「${gameState.player.name}，你作何解釋？」`,
+        choices: [
+          { label: '冷靜剖析物證破綻，以理服人反將一軍', tag: 'subtle_insight', text: '你叩首後抬眸，條理分明指出香料與針腳絕非己宮所有，反指有人栽贓！' },
+          { label: '不辯反跪，以退為進表忠心任憑聖裁', tag: 'humble_retreat', text: '你伏地平靜道：「臣妾百口莫辯，唯願以死明志，只求皇上保重龍體。」' },
+          { label: '抬出太后恩典與家族忠烈，慷慨陳詞', tag: 'bold_honesty', text: '你挺直脊背朗聲道：「臣妾入宮以來敬重太后、恪守宮規，絕不受此等潑天冤屈！」' }
+        ]
+      }
+    };
+
+    function consumeActionPoint() {
+      if (gameState.actionsLeft <= 0) {
+        showToast('本旬籌謀次數已盡，請點擊「夜幕降臨・進入下一旬」');
+        return false;
+      }
+      gameState.actionsLeft -= 1;
+      updateAllHUD();
+      return true;
+    }
+
+    function startEmperorInteraction(sceneKey, isFreeTurn = false) {
+      if (!isFreeTurn && !consumeActionPoint()) return;
+      const tpl = EMPEROR_SCENES[sceneKey];
+      if (!tpl) return;
+
+      const emp = gameState.world.emperorPersonality;
+      const moodLabel = gameState.discovery.emperorUnlocked
+        ? `真實性情：【${emp.trueName}】（點 ▾ 詳閱）`
+        : `神態觀察：${emp.surfaceHint}`;
+
+      gameState.currentScene = {
+        type: 'emperor',
+        portraitRole: 'emperor',
+        sceneKey,
+        turn: 1,
+        maxTurns: 5,
+        title: tpl.title
+      };
+
+      setStageMode('story', 'emperor', tpl.location, `${gameState.world.emperorName}・天子`, moodLabel);
+      document.getElementById('story-title').textContent = tpl.title;
+      document.getElementById('story-turn-indicator').textContent = '第 1 / 5 輪對戲';
+      document.getElementById('story-narrative').innerHTML = `<p>${tpl.intro()}</p>`;
+      document.getElementById('story-clue-banner').classList.add('hidden');
+      document.getElementById('btn-end-dialogue').classList.add('hidden');
+
+      renderStoryChoices(tpl.choices);
+    }
+
+    function renderStoryChoices(choices) {
+      const list = document.getElementById('story-choices-list');
+      list.innerHTML = choices.map((c, idx) => `
+        <button
+          type="button"
+          onclick="handleStoryChoice(${idx})"
+          class="w-full p-2.5 rounded-xl btn-palace text-left text-xs text-[#fff1d6] flex items-start gap-2"
+        >
+          <span class="text-[#e5c17b] font-bold shrink-0">◈</span>
+          <span>${c.label}</span>
+        </button>
+      `).join('');
+      window._currentChoices = choices;
+    }
+
+    function handleStoryChoice(idx) {
+      const choice = window._currentChoices?.[idx];
+      if (!choice || !gameState.currentScene) return;
+      if (choice.tag === 'END_SCENE') {
+        concludeCurrentScene();
+        return;
+      }
+      processInteractionTurn(choice.text, choice.tag);
+    }
+
+    function submitCustomDialogue() {
+      const input = document.getElementById('custom-dialogue-input');
+      const text = input.value.trim();
+      if (!text) {
+        showToast('請先輸入你要說的話或做出的舉動');
+        return;
+      }
+      input.value = '';
+
+      let inferredTag = 'subtle_insight';
+      if (/詩|詞|琴|畫|書|墨|茶/.test(text)) inferredTag = 'literary_talk';
+      else if (/太后|規矩|祖宗|抄經|孝/.test(text)) inferredTag = 'mention_dowager';
+      else if (/華貴妃|皇后|告狀|參|罰|害/.test(text)) inferredTag = 'pillow_wind';
+      else if (/退|病|不敢|告辭/.test(text)) inferredTag = 'play_hard_to_get';
+      else if (/安靜|陪伴|披風|暖|雨|心疼/.test(text)) inferredTag = 'rain_heart';
+      else if (/弓|馬|劍|大膽|直說/.test(text)) inferredTag = 'bold_honesty';
+
+      processInteractionTurn(`你親口說道／舉動：「${text}」`, inferredTag, true);
+    }
+
+    function processInteractionTurn(playerActionText, actionTag, isCustom = false) {
+      const scene = gameState.currentScene;
+      const narrativeEl = document.getElementById('story-narrative');
+      const clueBanner = document.getElementById('story-clue-banner');
+
+      if (scene.type === 'emperor') {
+        const res = recordEmperorClue(actionTag);
+        let reactionText = '';
+        let favorDelta = 0;
+
+        if (res.isLike) {
+          favorDelta = isCustom ? 12 : 9;
+          reactionText = `${gameState.world.emperorName}聞言眸光微動，唇角難得浮起一抹真切笑意，竟親自替你理了理鬢邊珠釵，溫聲道：「合朕心意。」`;
+        } else if (res.isDislike) {
+          favorDelta = -6;
+          reactionText = `${gameState.world.emperorName}神色驟冷，手中茶盞重重一擱，語氣淡漠聽不出喜怒：「夜深了，你先退下吧。」`;
+        } else {
+          favorDelta = 4;
+          reactionText = `${gameState.world.emperorName}目光在你臉上停留片刻，不置可否地「嗯」了一聲，看似平靜無波，實則已將你的舉動記在心底。`;
+        }
+
+        gameState.player.favor = Math.max(0, Math.min(100, gameState.player.favor + favorDelta));
+        if (scene.sceneKey === 'confront' && favorDelta > 0) {
+          gameState.player.merits += 1;
+          reactionText += '（你成功洗脫冤屈並反將宿敵一軍，立下宮鬥功績！）';
+        }
+
+        narrativeEl.innerHTML += `
+          <div class="p-2.5 rounded-xl bg-[#271720] border-l-2 border-[#e5c17b]">
+            <div class="text-[#ffe6b3] mb-1">${playerActionText}</div>
+            <div class="text-[#e8d9ca]">${reactionText}</div>
+          </div>
+        `;
+        narrativeEl.scrollTop = narrativeEl.scrollHeight;
+
+        clueBanner.classList.remove('hidden');
+        clueBanner.innerHTML = res.unlockedNow
+          ? `🎉 <strong>【豁然開朗・洞悉聖心】</strong>你終於摸清了${gameState.world.emperorName}的真實性情——<strong>【${gameState.world.emperorPersonality.trueName}】</strong>！（已載入《鳳儀實錄》）`
+          : `🔍 <strong>【察言觀色線索】</strong>${res.clueText}`;
+
+        if (res.unlockedNow) {
+          document.getElementById('stage-speaker-mood').textContent =
+            `真實性情：【${gameState.world.emperorPersonality.trueName}】`;
+        }
+
+        scene.turn += 1;
+        document.getElementById('btn-end-dialogue').classList.remove('hidden');
+
+        if (scene.turn <= scene.maxTurns) {
+          document.getElementById('story-turn-indicator').textContent = `第 ${scene.turn} / ${scene.maxTurns} 輪對戲`;
+          renderStoryChoices([
+            { label: '順勢再進一言，進一步試探聖上底線', tag: 'subtle_insight', text: '你捕捉到他眼底細微變化，不緊不慢再補上一句試探。' },
+            { label: '見好就收，溫婉行禮示弱博取憐惜', tag: 'rain_heart', text: '你恰到好處地垂眸斂眉，語氣柔婉卻不顯諂媚。' },
+            { label: '✨ 禮數已周，行禮告退結束此段伴駕', tag: 'END_SCENE', text: '' }
+          ]);
+        } else {
+          document.getElementById('story-turn-indicator').textContent = '已達 5 輪對戲上限';
+          renderStoryChoices([{ label: '✨ 禮數已周，行禮告退結束此段伴駕', tag: 'END_SCENE', text: '' }]);
+        }
+      } else if (scene.type === 'dowager') {
+        const res = recordDowagerClue(actionTag);
+        let reactionText = '';
+        if (res.isLike) {
+          gameState.player.dowagerFavor = Math.min(100, gameState.player.dowagerFavor + 12);
+          reactionText = `${gameState.world.dowagerTitle}眼底笑意加深，親手賞了你一串沉香手串：「好孩子，哀家沒看錯你。」`;
+        } else if (res.isDislike) {
+          gameState.player.dowagerFavor = Math.max(0, gameState.player.dowagerFavor - 8);
+          reactionText = `${gameState.world.dowagerTitle}緩緩撥動佛珠，淡淡道：「宮裡最忌自作聰明，你回去好好抄十遍女則吧。」`;
+        } else {
+          gameState.player.dowagerFavor = Math.min(100, gameState.player.dowagerFavor + 4);
+          reactionText = `${gameState.world.dowagerTitle}神色不動，只吩咐宮女賜茶，令人捉摸不透她心底真正喜惡。`;
+        }
+
+        narrativeEl.innerHTML += `
+          <div class="p-2.5 rounded-xl bg-[#271720] border-l-2 border-[#d8b4fe]">
+            <div class="text-[#f3e8ff] mb-1">${playerActionText}</div>
+            <div class="text-[#e8d9ca]">${reactionText}</div>
+          </div>
+        `;
+        clueBanner.classList.remove('hidden');
+        clueBanner.innerHTML = res.unlockedNow
+          ? `🎉 <strong>【洞悉慈寧底色】</strong>你終於摸清了太后的真實性情——<strong>【${gameState.world.dowagerPersonality.trueName}】</strong>！`
+          : `🔍 <strong>【慈寧察言線索】</strong>${res.clueText}`;
+
+        if (res.unlockedNow) {
+          document.getElementById('stage-speaker-mood').textContent =
+            `真實性情：【${gameState.world.dowagerPersonality.trueName}】`;
+        }
+
+        document.getElementById('btn-end-dialogue').classList.remove('hidden');
+        renderStoryChoices([{ label: '✨ 叩安退下，返回本宮', tag: 'END_SCENE', text: '' }]);
+      } else if (scene.type === 'arc' || scene.type === 'generic') {
+        gameState.player.scheming += 3;
+        gameState.player.grace += 2;
+        if (actionTag === 'merit_win') gameState.player.merits += 1;
+        if (actionTag === 'favor_up') gameState.player.favor = Math.min(100, gameState.player.favor + 8);
+
+        narrativeEl.innerHTML += `
+          <div class="p-2.5 rounded-xl bg-[#271720] border-l-2 border-[#f3d492]">
+            <div class="text-[#ffe6b3] mb-1">${playerActionText}</div>
+            <div class="text-[#e8d9ca]">你這一番應對進退有度，暗處幾雙眼睛皆為之一震。此番交鋒已被銘記於深宮因果之中！</div>
+          </div>
+        `;
+        gameState.chronicle.events.push(`${scene.title}：${playerActionText.replace(/^你/, '')}`);
+        document.getElementById('btn-end-dialogue').classList.remove('hidden');
+        renderStoryChoices([{ label: '✨ 收束此幕，靜觀後效', tag: 'END_SCENE', text: '' }]);
+      }
+
+      saveGame();
+      updateAllHUD();
+    }
+
+    function concludeCurrentScene() {
+      gameState.currentScene = null;
+      setStageMode('free');
+      saveGame();
+      updateAllHUD();
+    }
+
+    // =========================================================================
+    // 七、 日常請安、修習、走訪六宮八苑
+    // =========================================================================
+    function doDailyAction(type) {
+      if (!consumeActionPoint()) return;
+
+      if (type === 'cining') {
+        const dow = gameState.world.dowagerPersonality;
+        const mood = gameState.discovery.dowagerUnlocked
+          ? `真實性情：【${dow.trueName}】（點 ▾ 詳閱）`
+          : `神態觀察：${dow.surfaceHint}`;
+
+        gameState.currentScene = { type: 'dowager', portraitRole: 'dowager', turn: 1, title: '【慈寧宮・晨昏定省】' };
+        setStageMode('story', 'dowager', '🏯 慈寧宮・正殿', `${gameState.world.dowagerTitle}・太后`, mood);
+        document.getElementById('story-title').textContent = '【慈寧宮・晨昏定省】';
+        document.getElementById('story-turn-indicator').textContent = '慈寧交鋒';
+        document.getElementById('story-narrative').innerHTML =
+          `<p>慈寧宮內檀香嫋嫋。${gameState.world.dowagerTitle}端坐鳳座之上，目光微垂，不緊不慢問起你近日在宮中可還習慣。</p>`;
+        document.getElementById('story-clue-banner').classList.add('hidden');
+        document.getElementById('btn-end-dialogue').classList.add('hidden');
+
+        renderStoryChoices([
+          { label: '恪守大禮，獻上親手抄寫的《金剛經》', tag: 'copy_sutra', text: '你雙膝跪地行標準大禮，雙手呈上工整小楷抄經，不卑不亢。' },
+          { label: '笑語巧言，委婉點出後宮勢力平衡之道', tag: 'clever_balance', text: '你唇角含笑，借品茶之喻點出「水滿則溢、花盛易凋」的制衡之道。' },
+          { label: '直言不諱，表態誓死效忠並願替皇家開枝散葉', tag: 'bold_loyalty', text: '你抬眸直視鳳座，語氣堅定表露忠心，毫無扭捏作態。' }
+        ]);
+      } else if (type === 'cultivate') {
+        gameState.player.grace += 6;
+        gameState.player.scheming += 3;
+        const tips = [
+          '你在窗前撫琴三弄，指法愈發空靈，宮女在旁聽得癡了。',
+          '你翻閱太醫院舊案，記熟了數種宮廷常見熏香的相生相剋之理。',
+          '你臨摹前朝大家字帖，筆鋒既藏風骨又帶婉約，才情大進。'
+        ];
+        const msg = tips[Math.floor(Math.random() * tips.length)];
+        document.getElementById('court-rumor-text').textContent = msg;
+        showToast('修習才藝有成，才情與心計皆有所進益！');
+        saveGame();
+      }
+    }
+
+    function visitLocation(locId) {
+      if (!consumeActionPoint()) return;
+      const loc = PALACE_LOCATIONS.find(l => l.id === locId);
+      const arc = gameState.activeArc;
+      arc.step += 1;
+
+      const doorVariables = [
+        '【推門變數】話音未落，廊外忽傳太監尖細通報：「皇上駕到——！」',
+        '【推門變數】假山後忽有衣袂掠過，竟是華貴妃身邊的掌事宮女正暗中窺聽！',
+        '【推門變數】一隻信鴿撲稜稜落在窗櫺上，腳環裡塞著一張來自家族的密信！',
+        '【推門變數】太醫院小太監神色慌張跑過，袖口掉落一包未拆封的紅花藥包！'
+      ];
+      const suddenTwist = doorVariables[Math.floor(Math.random() * doorVariables.length)];
+
+      if (arc.step > 4 && arc.volume < 10) {
+        arc.volume += 1;
+        arc.step = 1;
+        const volTitles = [
+          '', '第一卷・初入宮闈試聖心', '第二卷・六宮暗箭藏春風', '第三卷・翠微亭前風波起',
+          '第四卷・慈寧佛燈照人心', '第五卷・西苑秋狝定乾坤', '第六卷・巫蠱驚變洗冤屈',
+          '第七卷・龍裔啼聲震紫禁', '第八卷・協理六宮執鳳印', '第九卷・前朝後宮生死局', '第十卷・鳳唳九霄母儀天下'
+        ];
+        arc.title = volTitles[arc.volume];
+      }
+
+      gameState.currentScene = {
+        type: 'arc',
+        portraitRole: 'rival',
+        turn: 1,
+        title: `【${arc.title}・第${arc.step}折】`
+      };
+
+      setStageMode('story', 'rival', `🏯 ${loc.name}`, '六宮風雲・活態長卷', `${arc.title}・第 ${arc.step} 折（點 ▾ 詳閱）`);
+      document.getElementById('story-title').textContent = `【${arc.title}・第${arc.step}折】`;
+      document.getElementById('story-turn-indicator').textContent = '活態長卷（無限延展）';
+      document.getElementById('story-narrative').innerHTML = `
+        <p>你行至<strong>${loc.name}</strong>，正遇上華貴妃與莞嬪在亭中對峙，言辭間隱隱將矛頭引向你新近得寵之事。</p>
+        <p class="text-[#ffd289] font-semibold">${suddenTwist}</p>
+      `;
+      document.getElementById('story-clue-banner').classList.add('hidden');
+      document.getElementById('btn-end-dialogue').classList.add('hidden');
+
+      renderStoryChoices([
+        { label: '借力打力，當場揭穿破綻立下護駕／揭發之功', tag: 'merit_win', text: '你眼疾手快攔下證物，當眾點破幕後黑手佈局，贏得滿場震驚！' },
+        { label: '以柔克剛，順水推舟在聖駕前展露委屈與大度', tag: 'favor_up', text: '你退後一步斂眸不語，反襯得咄咄逼人者格外跋扈。' },
+        { label: '暗中記下人證物證，留作日後致命把柄', tag: 'subtle_insight', text: '你不動聲色將一切盡收眼底，轉身悄然收起關鍵物證。' }
+      ]);
+      saveGame();
+    }
+
+    // =========================================================================
+    // 八、 推進旬次：敬事房翻牌子、懷胎誕育皇嗣、四條破格晉升與金殿冊封禮
+    // =========================================================================
+    function advanceTenDays() {
+      const t = gameState.time;
+      t.totalTurns += 1;
+      t.periodIdx += 1;
+      if (t.periodIdx > 2) {
+        t.periodIdx = 0;
+        t.seasonIdx += 1;
+        if (t.seasonIdx > 3) {
+          t.seasonIdx = 0;
+          t.year += 1;
+        }
+      }
+      gameState.actionsLeft = 2;
+
+      let birthEvent = null;
+      if (gameState.player.pregnant) {
+        gameState.player.pregMonths += 1;
+        if (gameState.player.pregMonths >= 9) {
+          gameState.player.pregnant = false;
+          gameState.player.pregMonths = 0;
+          const isBoy = Math.random() < 0.58;
+          const prince = {
+            id: 'prince_' + Date.now(),
+            name: isBoy ? `大皇子・${gameState.world.emperorName[0]}承安` : `長公主・${gameState.world.emperorName[0]}明珠`,
+            gender: isBoy ? '皇子' : '公主',
+            ageYears: 0,
+            stage: '襁褓',
+            talent: 35,
+            martial: 30,
+            filial: 40,
+            strategy: 25
+          };
+          gameState.princes.push(prince);
+          birthEvent = prince;
+          gameState.chronicle.events.push(`【誕育龍裔】十月懷胎一朝分娩，你平安誕下【${prince.name}】，六宮震動！`);
+        }
+      }
+
+      gameState.princes.forEach(p => {
+        if (t.periodIdx === 0 && t.seasonIdx === 0) {
+          p.ageYears += 1;
+          if (p.ageYears === 1 && p.stage === '襁褓') {
+            p.stage = '蒙學';
+            const gifts = ['玉如意（才學大增）', '小金弓（武略出眾）', '紫檀印章（權謀天賦）'];
+            const g = gifts[Math.floor(Math.random() * gifts.length)];
+            gameState.chronicle.events.push(`【週歲抓週】${p.name}週歲抓週抓得「${g}」，聖上龍心大悅親賜乳名！`);
+          }
+          if (p.ageYears >= 6 && p.stage === '蒙學') p.stage = '上書房';
+          if (p.ageYears >= 15 && p.stage === '上書房') p.stage = p.gender === '皇子' ? '封王入朝' : '帝姬和親';
+        }
+      });
+
+      const promoResult = checkPromotionRoutes(birthEvent !== null);
+
+      updateAllHUD();
+      saveGame();
+
+      if (promoResult) {
+        triggerPromotionCeremony(promoResult);
+        return;
+      }
+
+      if (birthEvent) {
+        showToast(`🎊 恭賀小主平安誕下【${birthEvent.name}】！頂部已解鎖「👶 皇嗣」殿！`);
+        return;
+      }
+
+      const roll = Math.random() * 100;
+      if (roll < gameState.player.favor + 18) {
+        if (gameState.player.favor > 55 && Math.random() < 0.25) {
+          startEmperorInteraction('confront', true);
+        } else {
+          startEmperorInteraction('night', true);
+        }
+      } else {
+        const otherRival = gameState.world.rivals[Math.floor(Math.random() * gameState.world.rivals.length)];
+        document.getElementById('court-rumor-text').textContent =
+          `今夜敬事房綠頭牌翻了【${otherRival.title}・${otherRival.name}】，養心殿燈火通明。你趁夜靜整理手頭線索，靜待良機。`;
+        showToast('進入新的一旬，今夜聖上翻了別宮綠頭牌');
+      }
+    }
+
+    function checkPromotionRoutes(justGaveBirth) {
+      const p = gameState.player;
+      if (p.rankIdx >= RANKS.length - 1) return null;
+
+      let targetRankIdx = p.rankIdx;
+      let routeReason = '';
+
+      if (p.favor >= 92 && p.rankIdx < 7) {
+        targetRankIdx = Math.min(7, p.rankIdx + 2);
+        routeReason = '【路線一・恩寵破格連跳】聖心獨寵，特旨越級連晉！';
+      } else if (p.favor >= 75 && p.rankIdx < 5) {
+        targetRankIdx = p.rankIdx + 1;
+        routeReason = '【路線一・恩寵日隆】聖眷正濃，加恩晉封！';
+      }
+
+      if (justGaveBirth && targetRankIdx <= p.rankIdx) {
+        targetRankIdx = Math.min(7, p.rankIdx + 1);
+        routeReason = '【路線二・誕育皇嗣】有功於社稷，母憑子貴特旨加封！';
+      } else if (p.pregnant && p.pregMonths === 3 && targetRankIdx <= p.rankIdx && p.rankIdx < 5) {
+        targetRankIdx = p.rankIdx + 1;
+        routeReason = '【路線二・喜懷龍裔】太醫院診出喜脈，聖心大悅晉位安胎！';
+      }
+
+      if (p.merits >= 2 && targetRankIdx <= p.rankIdx) {
+        p.merits -= 2;
+        targetRankIdx = Math.min(8, p.rankIdx + 1);
+        routeReason = '【路線三・宮鬥立功】揭發奸邪、護駕有功，天子特旨拔擢！';
+      }
+
+      if (p.prestige >= 80 && p.grace >= 70 && p.favor >= 85 && p.rankIdx >= 6) {
+        targetRankIdx = 8;
+        routeReason = '【路線四・威望才德兼備】六宮仰望、慈寧點頭，冊立中宮皇后！';
+      }
+
+      if (targetRankIdx > p.rankIdx) {
+        const oldRank = RANKS[p.rankIdx];
+        p.rankIdx = targetRankIdx;
+        const newRank = RANKS[p.rankIdx];
+        gameState.chronicle.ceremonies.push(`${gameState.world.era}${gameState.time.year}年，由【${oldRank.title}】晉封為【${newRank.title}】（${routeReason}）`);
+        gameState.chronicle.events.push(`【金殿宣旨】${routeReason} 晉封為【${newRank.title}】，移居${newRank.palace}！`);
+        return { oldRank, newRank, routeReason };
+      }
+
+      if (!p.pregnant && p.favor >= 45 && Math.random() < 0.16) {
+        p.pregnant = true;
+        p.pregMonths = 1;
+        gameState.chronicle.events.push('【喜脈初現】太醫院請平安脈時診出你已懷有身孕，務必小心安胎！');
+        showToast('🎊 太醫院診出喜脈！小主已懷有龍裔！');
+      }
+
+      return null;
+    }
+
+    function triggerPromotionCeremony(promo) {
+      const { oldRank, newRank, routeReason } = promo;
+      const isGrand = newRank.majorCeremony;
+
+      if (isGrand || newRank.idx >= 4) {
+        generatePlayerPortrait(true);
+      }
+
+      gameState.currentScene = { type: 'generic', portraitRole: 'player', turn: 1, title: `【金殿冊封盛典・${newRank.title}】` };
+      setStageMode(
+        'story',
+        'player',
+        isGrand ? '👑 太和金殿・萬邦朝賀冊封大典' : '📜 本宮正殿・內廷宣旨',
+        `${gameState.player.name}・${newRank.title}`,
+        isGrand ? '鳳冠霞帔・禮樂齊鳴・萬邦朝賀' : '跪接聖旨・宮闈賀喜'
+      );
+
+      document.getElementById('story-title').textContent = isGrand
+        ? `👑 【金殿冊封大典・晉封${newRank.title}】`
+        : `📜 【內廷宣旨・晉封${newRank.title}】`;
+      document.getElementById('story-turn-indicator').textContent = isGrand ? '盛世大典' : '晉位之喜';
+
+      const grandDesc = isGrand
+        ? `<p class="text-[#ffe6a3] font-bold">鐘鼓齊鳴，丹陛大樂奏響！尚衣局已奉旨為你趕製全新御賜大妝禮服，你手捧金冊金寶，步步踏上漢白玉丹墀。六宮嬪妃皆須向你行跪拜大禮！</p>`
+        : `<p>內侍總管手捧明黃聖旨宣讀冊文，六宮賀禮流水般送入新居<strong>${newRank.palace}</strong>。</p>`;
+
+      document.getElementById('story-narrative').innerHTML = `
+        <p class="text-[#ffd289] font-semibold">${routeReason}</p>
+        <p>奉天承運皇帝詔曰：咨爾${gameState.player.family.name}之女${gameState.player.name}，柔嘉淑慎，深慰朕心，特由【${oldRank.title}】晉封為【${newRank.title}】！</p>
+        ${grandDesc}
+      `;
+      document.getElementById('story-clue-banner').classList.add('hidden');
+      document.getElementById('btn-end-dialogue').classList.remove('hidden');
+
+      renderStoryChoices([
+        { label: '謝主隆恩，從容受六宮嬪妃朝拜', tag: 'END_SCENE', text: '' }
+      ]);
+      updateAllHUD();
+      saveGame();
+    }
+
+    // =========================================================================
+    // 九、 彈窗抽屜系統（含完整人物神態觀察、實錄與 PWA 桌面安裝教學）
+    // =========================================================================
+    function openModal(type) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const titleEl = document.getElementById('modal-title');
+      const bodyEl = document.getElementById('modal-body');
+      backdrop.classList.remove('hidden');
+
+      if (type === 'pwa_guide') {
+        titleEl.textContent = '📲 安裝至手機桌面（獨立 App 模式）';
+        bodyEl.innerHTML = `
+          <div class="p-3 rounded-xl bg-[#26161f] border border-[#e5c17b]/40 space-y-2">
+            <div class="font-bold text-[#ffe6b3]">✦ 為什麼要安裝成獨立 App？</div>
+            <p class="text-[#e8d9ca]">安裝後桌面會出現專屬<strong>「鳳唳九霄」深絳金紋圖示</strong>，點開直接全螢幕沉浸遊玩，沒有瀏覽器網址列干擾，存檔也會穩定保存於手機本機。</p>
+          </div>
+          <div class="p-3 rounded-xl bg-[#140c10] border border-[#e5c17b]/25 space-y-1.5">
+            <div class="font-bold text-[#ffd289]">1. Android（Samsung 瀏覽器 / Chrome）</div>
+            <div class="text-[#cbb8a6]">• 若已部署至獨立網址（如 Netlify / GitHub Pages），網址列右側會自動出現<strong>圓圈向下箭頭「安裝」圖示</strong>，點擊「新增」即可安裝至應用程式螢幕。</div>
+            <div class="text-[#cbb8a6]">• 亦可直接點擊瀏覽器右下角 <strong>「⋮」選單 →「新增頁面至」→「主螢幕」</strong>。</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[#140c10] border border-[#e5c17b]/25 space-y-1.5">
+            <div class="font-bold text-[#ffd289]">2. iPhone / iPad（Safari 瀏覽器）</div>
+            <div class="text-[#cbb8a6]">• 點擊底部工具列中間的<strong>「分享（方框向上箭頭）」</strong>圖示，往下滑動點選<strong>「加入主畫面」</strong>即可完成安裝。</div>
+          </div>
+        `;
+      } else if (type === 'fengyi') {
+        const p = gameState.player;
+        const rank = RANKS[p.rankIdx];
+        titleEl.textContent = '📊 鳳儀位份與四條晉升路線';
+        bodyEl.innerHTML = `
+          <div class="p-3 rounded-xl bg-[#25151e] border border-[#e5c17b]/35 space-y-1.5">
+            <div class="flex justify-between"><span class="text-[#cbb8a6]">當前位份</span><span class="font-bold text-[#ffe6b3]">${rank.title}</span></div>
+            <div class="flex justify-between"><span class="text-[#cbb8a6]">所居宮殿</span><span class="text-[#e8d5c0]">${rank.palace}</span></div>
+            <div class="flex justify-between"><span class="text-[#cbb8a6]">宮廷評判</span><span class="text-[#f3d492]">${p.favor >= 75 ? '聖眷隆重・六宮側目' : p.favor >= 45 ? '聖心漸傾・穩步立足' : '初露頭角・仍需籌謀'}</span></div>
+            <div class="flex justify-between"><span class="text-[#cbb8a6]">庫房銀兩</span><span class="text-[#ffd289]">${p.silver} 兩</span></div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="font-bold text-[#e5c17b]">✦ 四條破格晉升路線（達成即於旬末自動宣旨）：</div>
+            <div class="p-2.5 rounded-xl bg-[#140c10] border border-[#e5c17b]/20">
+              <div class="font-bold text-[#ffd289]">1. 恩寵破格連跳路線</div>
+              <div class="text-[#cbb8a6] mt-0.5">透過伴君試探摸清帝心、累積極高聖寵，可直接越級連跳位份。</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#140c10] border border-[#e5c17b]/20">
+              <div class="font-bold text-[#ffd289]">2. 有喜／誕育皇嗣加封路線</div>
+              <div class="text-[#cbb8a6] mt-0.5">懷孕滿三月或平安誕育皇子公主，母憑子貴特旨加封。</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#140c10] border border-[#e5c17b]/20">
+              <div class="font-bold text-[#ffd289]">3. 宮鬥立功特旨拔擢路線</div>
+              <div class="text-[#cbb8a6] mt-0.5">在長劇本或御前對質中揭穿陰謀、反殺宿敵（目前立功：${p.merits} 次）。</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#140c10] border border-[#e5c17b]/20">
+              <div class="font-bold text-[#ffd289]">4. 家世威望與才德登頂路線</div>
+              <div class="text-[#cbb8a6] mt-0.5">威望、才情與聖眷皆達巔峰，可破格冊立為【中宮・皇后】。</div>
+            </div>
+          </div>
+        `;
+      } else if (type === 'princes') {
+        titleEl.textContent = '👶 皇嗣殿・成長與奪嫡課業';
+        const isLowRank = gameState.player.rankIdx < 4;
+        if (gameState.princes.length === 0) {
+          bodyEl.innerHTML = `<p class="text-[#cbb8a6]">膝下暫無皇嗣。</p>`;
+        } else {
+          bodyEl.innerHTML = `
+            ${isLowRank ? `<div class="p-2.5 rounded-xl bg-[#3f1822] border border-[#fda4af]/40 text-[#fecdd3]">⚠️ 你尚未升至一宮主位（嬪位），高位嬪妃對膝下皇嗣虎視眈眈，務必勤加督導、早日晉封主位以護子周全！</div>` : ''}
+            ${gameState.princes.map((pr, idx) => `
+              <div class="p-3 rounded-xl bg-[#162621] border border-[#72c4a3]/45 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-[#baf5dc] text-sm">${pr.name}（${pr.gender}）</span>
+                  <span class="px-2 py-0.5 rounded bg-[#233d35] text-[11px] text-[#e5c17b]">${pr.ageYears} 歲・${pr.stage}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 text-center text-[11px]">
+                  <div class="p-1.5 rounded bg-[#101c18]">📖 文韜才學：${pr.talent}</div>
+                  <div class="p-1.5 rounded bg-[#101c18]">🏹 武略騎射：${pr.martial || 30}</div>
+                  <div class="p-1.5 rounded bg-[#101c18]">🙏 仁孝德望：${pr.filial}</div>
+                  <div class="p-1.5 rounded bg-[#101c18]">♟️ 權謀儲略：${pr.strategy}</div>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 pt-1">
+                  <button type="button" onclick="tutorPrince(${idx}, 'talent')" class="py-1.5 rounded-lg btn-palace text-[11px] text-[#ffe6b3]">📖 督導文韜</button>
+                  <button type="button" onclick="tutorPrince(${idx}, 'martial')" class="py-1.5 rounded-lg btn-palace text-[11px] text-[#ffe6b3]">🏹 習練武略</button>
+                  <button type="button" onclick="tutorPrince(${idx}, 'filial')" class="py-1.5 rounded-lg btn-palace text-[11px] text-[#ffe6b3]">🙏 教誨仁孝</button>
+                  <button type="button" onclick="tutorPrince(${idx}, 'strategy')" class="py-1.5 rounded-lg btn-palace text-[11px] text-[#ffe6b3]">♟️ 暗授權謀</button>
+                </div>
+                <button type="button" onclick="startPrinceNightTalk(${idx})" class="w-full py-2 rounded-xl btn-royal text-xs font-bold text-[#fff4d8]">
+                  🕯️ 燈下母子夜話（多輪對戲・引導心性）
+                </button>
+              </div>
+            `).join('')}
+          `;
+        }
+      } else if (type === 'chronicle') {
+        const c = gameState.chronicle;
+        titleEl.textContent = '📜 《鳳儀實錄》五維記憶檔案';
+        bodyEl.innerHTML = `
+          <div class="space-y-2">
+            <div class="font-bold text-[#f3d492]">🔍 帝王與慈寧性格線索筆記（已蒐集 ${c.secretClues.length} 條）</div>
+            <div class="p-2.5 rounded-xl bg-[#140c10] border border-[#e5c17b]/25 space-y-1">
+              ${c.secretClues.length ? c.secretClues.map(s => `<div class="text-[#ffe5a3]">• ${s}</div>`).join('') : '<div class="text-[#b9a392]">尚未蒐集到線索，請多與皇上及太后互動試探。</div>'}
+            </div>
+
+            <div class="font-bold text-[#f3d492]">👑 冊封晉位大典紀錄</div>
+            <div class="p-2.5 rounded-xl bg-[#140c10] border border-[#e5c17b]/25 space-y-1">
+              ${c.ceremonies.length ? c.ceremonies.map(s => `<div class="text-[#ffd289]">• ${s}</div>`).join('') : '<div class="text-[#b9a392]">尚無晉封大典紀錄。</div>'}
+            </div>
+
+            <div class="font-bold text-[#f3d492]">📖 深宮大事記（最近 12 條）</div>
+            <div class="p-2.5 rounded-xl bg-[#140c10] border border-[#e5c17b]/25 space-y-1.5">
+              ${c.events.slice(-12).reverse().map(e => `<div class="text-[#e8d9ca]">• ${e}</div>`).join('')}
+            </div>
+          </div>
+        `;
+      } else if (type === 'characters') {
+        const { world, discovery } = gameState;
+        titleEl.textContent = '👥 天家與六宮人物志（完整神態觀察）';
+        bodyEl.innerHTML = `
+          <div class="p-3 rounded-xl bg-[#26161f] border border-[#e5c17b]/40 space-y-1.5">
+            <div class="font-bold text-[#ffe6b3]">🐉 當今聖上：${world.emperorName}</div>
+            <div class="text-[#e8d9ca] leading-relaxed">神態觀察：${world.emperorPersonality.surfaceHint}</div>
+            <div class="pt-1 border-t border-[#e5c17b]/20">
+              ${discovery.emperorUnlocked
+                ? `<span class="text-[#86efac] font-bold">✔ 已洞悉真實性格：【${world.emperorPersonality.trueName}】</span>`
+                : `<span class="text-[#fbbf24]">❓ 真實性格：【聖心難測・尚未看透】（已累積 ${discovery.emperorInteractionCount}/4 次交鋒線索）</span>`}
+            </div>
+            ${discovery.emperorClues.length ? `
+              <div class="pt-1.5 space-y-1 text-[#ffe5a3]">
+                <div class="text-[11px] font-bold text-[#f3d492]">已蒐集微表情線索：</div>
+                ${discovery.emperorClues.map(c => `<div class="text-[11px]">• ${c}</div>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#211529] border border-[#d8b4fe]/35 space-y-1.5">
+            <div class="font-bold text-[#f3e8ff]">🏮 慈寧太后：${world.dowagerTitle}</div>
+            <div class="text-[#e8d9ca] leading-relaxed">神態觀察：${world.dowagerPersonality.surfaceHint}</div>
+            <div class="pt-1 border-t border-[#d8b4fe]/20">
+              ${discovery.dowagerUnlocked
+                ? `<span class="text-[#86efac] font-bold">✔ 已洞悉真實性格：【${world.dowagerPersonality.trueName}】</span>`
+                : `<span class="text-[#fbbf24]">❓ 真實性格：【深不可測・尚未看透】（已累積 ${discovery.dowagerInteractionCount}/3 次請安線索）</span>`}
+            </div>
+            ${discovery.dowagerClues.length ? `
+              <div class="pt-1.5 space-y-1 text-[#f3e8ff]">
+                <div class="text-[11px] font-bold text-[#d8b4fe]">已蒐集慈寧觀察線索：</div>
+                ${discovery.dowagerClues.map(c => `<div class="text-[11px]">• ${c}</div>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="font-bold text-[#f3d492] pt-1">🌸 六宮嬪妃動向</div>
+          <div class="space-y-1.5">
+            ${world.rivals.map(r => `
+              <div class="p-2.5 rounded-xl bg-[#140c10] border border-[#e5c17b]/20 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-bold text-[#ffe6b3] truncate">${r.title}・${r.name}</div>
+                  <div class="text-[11px] text-[#b9a392] truncate">${r.personality}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded text-[11px] nowrap-chip ${r.relation >= 15 ? 'bg-[#1f3b2e] text-[#86efac]' : r.relation <= -20 ? 'bg-[#3f1822] text-[#fda4af]' : 'bg-[#2a211b] text-[#e5c17b]'}">
+                  ${r.relation >= 15 ? '暗中交好' : r.relation <= -20 ? '水火不容' : '表面客套'}
+                </span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (type === 'system') {
+        titleEl.textContent = '⚙️ 存檔、桌面安裝與重開新局';
+        bodyEl.innerHTML = `
+          <p class="text-[#cbb8a6]">遊戲進度與唯美立繪已自動儲存於本機瀏覽器。若想體驗另一位隨機性格皇帝與太后，可隨時重開新局。</p>
+          <div class="space-y-2 pt-2">
+            <button type="button" onclick="triggerPwaInstall()" class="w-full py-2.5 rounded-xl btn-palace text-[#ffe8b8] font-bold">
+              📲 安裝至手機桌面（獨立 App 模式）
+            </button>
+            <button type="button" onclick="saveGame(); closeModal(); showToast('進度已手動存檔');" class="w-full py-2.5 rounded-xl btn-palace text-[#ffe6b3] font-bold">
+              💾 立即手動存檔
+            </button>
+            <button type="button" onclick="resetToSetup()" class="w-full py-2.5 rounded-xl btn-royal text-[#fff3d6] font-bold">
+              🔄 結束本局・重鑄全新朝代與隨機性格帝后
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function openSchemeDrawer() {
+      const backdrop = document.getElementById('modal-backdrop');
+      const titleEl = document.getElementById('modal-title');
+      const bodyEl = document.getElementById('modal-body');
+      backdrop.classList.remove('hidden');
+      titleEl.textContent = '🗡️ 後宮籌謀（消耗 1 次籌謀行動）';
+
+      bodyEl.innerHTML = `
+        <p class="text-[#cbb8a6]">銀兩：${gameState.player.silver} 兩｜心計：${gameState.player.scheming}</p>
+        <div class="space-y-2">
+          ${gameState.world.rivals.map((r, idx) => `
+            <div class="p-2.5 rounded-xl bg-[#140c10] border border-[#e5c17b]/25 space-y-2">
+              <div class="flex justify-between items-center gap-2">
+                <span class="font-bold text-[#ffe6b3] truncate">${r.title}・${r.name}</span>
+                <span class="text-[11px] text-[#b9a392] nowrap-chip">勢力：${r.power}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" onclick="executeScheme(${idx}, 'befriend')" class="py-1.5 rounded-lg btn-palace text-[11px] text-[#86efac]">
+                  🤝 送禮拉攏（-30兩）
+                </button>
+                <button type="button" onclick="executeScheme(${idx}, 'sabotage')" class="py-1.5 rounded-lg btn-palace text-[11px] text-[#fda4af]">
+                  🐍 散播流言削弱
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function executeScheme(rivalIdx, kind) {
+      closeModal();
+      if (!consumeActionPoint()) return;
+      const r = gameState.world.rivals[rivalIdx];
+      if (kind === 'befriend') {
+        if (gameState.player.silver < 30) {
+          gameState.actionsLeft += 1;
+          updateAllHUD();
+          showToast('庫房銀兩不足 30 兩！');
+          return;
+        }
+        gameState.player.silver -= 30;
+        r.relation += 25;
+        gameState.chronicle.events.push(`你備厚禮暗中結交【${r.title}・${r.name}】，雙方關係大為緩和。`);
+        showToast(`與【${r.name}】結下香火情！`);
+      } else {
+        const success = Math.random() * 100 < gameState.player.scheming + 25;
+        if (success) {
+          r.power = Math.max(10, r.power - 15);
+          r.relation -= 20;
+          gameState.player.merits += 1;
+          gameState.chronicle.events.push(`你巧妙借他人之手揭發【${r.name}】宮中違制之事，令其大失顏面！`);
+          showToast(`籌謀得逞！【${r.name}】勢力受挫，你立下宮鬥功績！`);
+        } else {
+          gameState.player.favor = Math.max(0, gameState.player.favor - 5);
+          showToast('風聲走漏，反被對方察覺，所幸你及時撇清！');
+        }
+      }
+      saveGame();
+      updateAllHUD();
+    }
+
+    function tutorPrince(idx, attr) {
+      if (!consumeActionPoint()) return;
+      const pr = gameState.princes[idx];
+      pr[attr] = (pr[attr] || 30) + 8;
+      gameState.player.prestige += 2;
+      closeModal();
+      saveGame();
+      showToast(`已親自督導【${pr.name}】課業，皇嗣能力與你的威望皆有所提升！`);
+    }
+
+    function startPrinceNightTalk(idx) {
+      const pr = gameState.princes[idx];
+      closeModal();
+      if (!consumeActionPoint()) return;
+
+      gameState.currentScene = {
+        type: 'generic',
+        portraitRole: 'player',
+        turn: 1,
+        title: `【燈下母子夜話・${pr.name}】`
+      };
+      setStageMode('story', 'player', '🕯️ 本宮暖閣・母子夜話', `${gameState.player.name}・慈母`, `悉心教誨【${pr.name}】`);
+      document.getElementById('story-title').textContent = `【燈下母子夜話・${pr.name}】`;
+      document.getElementById('story-turn-indicator').textContent = '親子夜話';
+      document.getElementById('story-narrative').innerHTML =
+        `<p>夜深人靜，${pr.name}依偎在你膝前，仰起小臉輕聲問你：「母妃，父皇日理萬機，孩兒要如何做才能為母妃與父皇分憂？」</p>`;
+      document.getElementById('story-clue-banner').classList.add('hidden');
+      document.getElementById('btn-end-dialogue').classList.add('hidden');
+
+      renderStoryChoices([
+        { label: '教導他以仁孝為本，謹言慎行莫露鋒芒', tag: 'subtle_insight', text: '你輕撫他額髮溫聲教誨：「立身以德為先，不爭便是爭。」' },
+        { label: '勉勵他勤修文武儲略，將來護住母族榮耀', tag: 'merit_win', text: '你眼神堅定望著他：「唯有自身足夠強大，方能護住想護之人。」' }
+      ]);
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+
+    function resetToSetup() {
+      closeModal();
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('setup-screen').classList.remove('hidden');
+      initSetupScreen();
+    }
+
+    window.onload = function () {
+      setupPwaSubsystem();
+      initSetupScreen();
+    };
+  </script>
+</body>
+</html>
