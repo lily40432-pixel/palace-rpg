@@ -3,20 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>深宮浮生錄：鳳唳九霄｜Ver 2.2 PWA 獨立應用與手機排版精修版</title>
+  <title>深宮浮生錄：鳳唳九霄｜Ver 2.3 實體 PWA 標準版</title>
 
-  <!-- ==================== PWA 獨立應用與行動端全螢幕Meta標籤 ==================== -->
-  <meta name="theme-color" content="#14090c" />
+  <!-- ==================== 實體 PWA 獨立應用程式標準標籤 ==================== -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#140b0e" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="深宮浮生錄" />
+  <meta name="apple-mobile-web-app-title" content="鳳唳九霄" />
   <meta name="application-name" content="深宮浮生錄：鳳唳九霄" />
 
-  <!-- 動態注入專屬古風宮廷鳳凰印璽 App Icon 與 Web App Manifest -->
-  <link id="pwa-favicon" rel="icon" type="image/svg+xml" href="" />
-  <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
-  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <!-- 專屬深絳金紋「鳳」字 SVG Favicon 與 Apple Touch Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23230f16'/%3E%3Crect x='24' y='24' width='464' height='464' rx='92' fill='none' stroke='%23d4af37' stroke-width='12'/%3E%3Ctext x='256' y='295' font-size='210' font-family='serif' font-weight='bold' fill='%23f3d37a' text-anchor='middle'%3E鳳%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23230f16'/%3E%3Crect x='24' y='24' width='464' height='464' rx='92' fill='none' stroke='%23d4af37' stroke-width='12'/%3E%3Ctext x='256' y='295' font-size='210' font-family='serif' font-weight='bold' fill='%23f3d37a' text-anchor='middle'%3E鳳%3C/text%3E%3C/svg%3E" />
+
+  <!-- 註冊同目錄下實體 Service Worker (./sw.js) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,7 +33,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-ink: #14090c;
+      --bg-ink: #140b0e;
       --panel-bg: rgba(28, 18, 24, 0.94);
       --gold-primary: #e5c17b;
       --gold-deep: #b88a3e;
@@ -128,7 +137,7 @@
     }
   </style>
 </head>
-<body class="bg-[#14090c] text-[#f4ece1] selection:bg-[#8f1d2c] selection:text-[#fff1cf]">
+<body class="bg-[#140b0e] text-[#f4ece1] selection:bg-[#8f1d2c] selection:text-[#fff1cf]">
 
   <!-- 頂部全域訊息提示條（取代 alert） -->
   <div id="toast-box" class="fixed top-3 left-1/2 -translate-x-1/2 z-[120] pointer-events-none w-[92%] max-w-md transition-all duration-300 opacity-0 -translate-y-3">
@@ -139,12 +148,12 @@
   <div id="setup-screen" class="min-h-dvh w-full flex flex-col justify-between px-4 py-5 max-w-lg mx-auto safe-bottom-pad">
     <header class="text-center pt-1 pb-3">
       <div class="inline-block px-3 py-0.5 rounded-full border border-[#e5c17b]/40 bg-[#2a1721]/80 text-[11px] tracking-widest text-[#e5c17b] mb-2">
-        VER 2.2 PWA 獨立應用與手機排版精修版
+        VER 2.3 實體 PWA 標準版
       </div>
       <h1 class="text-2xl sm:text-3xl font-black tracking-wider gold-gradient-text">深宮浮生錄：鳳唳九霄</h1>
       <p class="text-xs text-[#cbb8a6] mt-1">燭下問心繪鳳姿，伴君試探破迷局</p>
 
-      <!-- PWA 獨立 App 安裝引導按鈕（偵測到 beforeinstallprompt 時突顯，平時亦可點擊查看安裝說明） -->
+      <!-- PWA 獨立 App 安裝引導按鈕（偵測到 beforeinstallprompt 時直接喚起原生安裝） -->
       <div class="mt-2.5 flex justify-center">
         <button
           id="btn-pwa-install"
@@ -538,78 +547,11 @@
 
   <script>
     // =========================================================================
-    // 零、 PWA 獨立應用程式（Web App Manifest + SVG Icon + Service Worker）初始化
+    // 零、 實體 PWA 原生一鍵安裝事件監聽（搭配同目錄 ./manifest.json 與 ./sw.js）
     // =========================================================================
     let deferredInstallPrompt = null;
 
-    function setupPwaSubsystem() {
-      // 1. 生成專屬古風「深絳金紋鳳凰印璽」SVG App Icon
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-        <defs>
-          <radialGradient id="bg" cx="50%" cy="40%" r="65%">
-            <stop offset="0%" stop-color="#4d1424"/>
-            <stop offset="100%" stop-color="#14090c"/>
-          </radialGradient>
-          <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#fff1cf"/>
-            <stop offset="50%" stop-color="#e5c17b"/>
-            <stop offset="100%" stop-color="#b98636"/>
-          </linearGradient>
-        </defs>
-        <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-        <rect x="26" y="26" width="460" height="460" rx="92" fill="none" stroke="url(#gold)" stroke-width="8" stroke-opacity="0.75"/>
-        <circle cx="256" cy="256" r="165" fill="none" stroke="url(#gold)" stroke-width="4" stroke-dasharray="12 8" stroke-opacity="0.6"/>
-        <text x="256" y="236" font-size="112" font-weight="900" fill="url(#gold)" text-anchor="middle" font-family="serif">鳳唳</text>
-        <text x="256" y="346" font-size="96" font-weight="900" fill="url(#gold)" text-anchor="middle" font-family="serif">九霄</text>
-      </svg>`;
-
-      const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
-      const favLink = document.getElementById('pwa-favicon');
-      const appleLink = document.getElementById('pwa-apple-icon');
-      if (favLink) favLink.href = iconDataUrl;
-      if (appleLink) appleLink.href = iconDataUrl;
-
-      // 2. 動態注入標準 Web App Manifest（啟用網址列下載圖示與 standalone 全螢幕模式）
-      try {
-        const startUrl = window.location.href.split('#')[0];
-        const manifestObj = {
-          name: '深宮浮生錄：鳳唳九霄',
-          short_name: '深宮浮生錄',
-          description: '唯美古風乙女宮鬥 RPG｜燭下問心繪鳳姿，伴君試探破迷局',
-          start_url: startUrl,
-          scope: './',
-          display: 'standalone',
-          orientation: 'portrait',
-          background_color: '#14090c',
-          theme_color: '#14090c',
-          icons: [
-            { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-            { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-          ]
-        };
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-        const manifestUrl = URL.createObjectURL(manifestBlob);
-        const manifestLink = document.getElementById('pwa-manifest-link');
-        if (manifestLink) manifestLink.href = manifestUrl;
-      } catch (e) {}
-
-      // 3. 註冊標準 Blob Service Worker（滿足 Chrome / Samsung Internet PWA 可安裝條件）
-      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-        try {
-          const swCode = `
-            self.addEventListener('install', (e) => { self.skipWaiting(); });
-            self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
-            self.addEventListener('fetch', (e) => {
-              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-            });
-          `;
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).catch(() => {});
-        } catch (e) {}
-      }
-
-      // 4. 監聽原生一鍵安裝事件（beforeinstallprompt）
+    function setupPwaInstallListeners() {
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
@@ -634,7 +576,6 @@
         }
         return;
       }
-      // 若為 iOS Safari 或瀏覽器尚未自動觸發 prompt，開啟圖文安裝教學彈窗
       openModal('pwa_guide');
     }
 
@@ -1025,7 +966,7 @@
         saveGame();
         showToast(`✨ 唯美立繪已繪成！（本局剩餘 ${gameState.portraitRerollsLeft}/3 次重繪）`);
       } else {
-        showToast('畫師筆墨稍有延遲，本次未扣除重繪次數，請再點擊「重繪」試試！');
+        showToast('畫師筆墨稍有延遲（或外部瀏覽器未接生圖服務），本次未扣除次數！');
       }
     }
 
@@ -1116,7 +1057,7 @@
     let currentQuizIdx = 0;
     let gameState = null;
 
-    const SAVE_KEY = 'palace_rpg_v22_save';
+    const SAVE_KEY = 'palace_rpg_v23_save';
 
     function showToast(msg) {
       const box = document.getElementById('toast-box');
@@ -1163,6 +1104,7 @@
 
       if (
         localStorage.getItem(SAVE_KEY) ||
+        localStorage.getItem('palace_rpg_v22_save') ||
         localStorage.getItem('palace_rpg_v21_save') ||
         localStorage.getItem('palace_rpg_v20_save')
       ) {
@@ -1176,7 +1118,6 @@
       showToast('已重鑄朝代年號與天家格局（帝后性情依然深藏未露）');
     }
 
-    // 修正手機窄屏下左側標籤折行問題（使用 world-label-col 固定單行不折斷）
     function renderWorldPreview() {
       const box = document.getElementById('world-preview-box');
       box.innerHTML = `
@@ -1359,6 +1300,7 @@
     function loadSavedGame() {
       const raw =
         localStorage.getItem(SAVE_KEY) ||
+        localStorage.getItem('palace_rpg_v22_save') ||
         localStorage.getItem('palace_rpg_v21_save') ||
         localStorage.getItem('palace_rpg_v20_save');
       if (!raw) return;
@@ -2083,7 +2025,7 @@
           </div>
           <div class="p-3 rounded-xl bg-[#140c10] border border-[#e5c17b]/25 space-y-1.5">
             <div class="font-bold text-[#ffd289]">1. Android（Samsung 瀏覽器 / Chrome）</div>
-            <div class="text-[#cbb8a6]">• 若已部署至獨立網址（如 Netlify / GitHub Pages），網址列右側會自動出現<strong>圓圈向下箭頭「安裝」圖示</strong>，點擊「新增」即可安裝至應用程式螢幕。</div>
+            <div class="text-[#cbb8a6]">• 確認倉庫根目錄已放置 <strong>index.html、manifest.json、sw.js</strong> 後，網址列右側會自動出現<strong>圓圈向下箭頭「安裝」圖示</strong>，點擊「新增」即可打包安裝至應用程式螢幕。</div>
             <div class="text-[#cbb8a6]">• 亦可直接點擊瀏覽器右下角 <strong>「⋮」選單 →「新增頁面至」→「主螢幕」</strong>。</div>
           </div>
           <div class="p-3 rounded-xl bg-[#140c10] border border-[#e5c17b]/25 space-y-1.5">
@@ -2357,7 +2299,7 @@
     }
 
     window.onload = function () {
-      setupPwaSubsystem();
+      setupPwaInstallListeners();
       initSetupScreen();
     };
   </script>
