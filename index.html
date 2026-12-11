@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="theme-color" content="#140b10" />
-<title>深宮浮生錄：鳳唳九霄 v4.7・萬象靈犀版</title>
+<title>深宮浮生錄：鳳唳九霄 v4.8・丹青繪夢版</title>
 <style>
   :root {
     --bg: #140b10;
@@ -84,9 +84,24 @@
     position: relative; width: 100%; border-radius: 14px; overflow: hidden;
     border: 1px solid var(--gold-dim); background: #12080c; margin-top: 6px;
   }
-  .portrait-img { width: 100%; height: 290px; object-fit: cover; object-position: top center; display: block; }
+  .portrait-img {
+    width: 100%; height: 360px; object-fit: cover; object-position: top center; display: block;
+    transition: opacity 0.3s ease;
+  }
+  .portrait-loading-overlay {
+    position: absolute; inset: 0 0 58px 0;
+    background: rgba(18, 8, 12, 0.72);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: var(--gold-light); font-size: 0.86rem; text-align: center; padding: 16px;
+    backdrop-filter: blur(3px);
+  }
+  .portrait-tag-pill {
+    position: absolute; top: 10px; right: 10px;
+    background: rgba(18, 8, 12, 0.82); border: 1px solid var(--gold-dim);
+    color: var(--gold-light); font-size: 0.72rem; padding: 3px 9px; border-radius: 999px;
+  }
   .portrait-footer {
-    background: linear-gradient(to top, rgba(16,8,12,0.96), rgba(16,8,12,0.78));
+    background: linear-gradient(to top, rgba(16,8,12,0.98), rgba(16,8,12,0.86));
     padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
   }
   .stat-strip {
@@ -144,7 +159,7 @@
   <!-- ================= 1. 開局設定畫面 ================= -->
   <div id="setup-screen">
     <div class="card" style="text-align:center;">
-      <div class="badge badge-gold">v4.7・萬象靈犀版（429 智能輪詢備援）</div>
+      <div class="badge badge-gold">v4.8・丹青繪夢版（易次元古風二次元 AI 繪圖）</div>
       <div class="title-main">深宮浮生錄：鳳唳九霄</div>
       <div class="sub-main">四季大宴・行宮隨駕・茜紗帳底話君心</div>
     </div>
@@ -152,11 +167,11 @@
     <!-- 卡片 1：萬象靈犀・通用多模型 AI 引擎設定 -->
     <div class="card" style="border-color: var(--gold-dim);">
       <div class="row" style="margin-bottom:6px;">
-        <strong style="color:var(--gold);">🔑 靈犀AI引擎設定（多模型通用接口）</strong>
+        <strong style="color:var(--gold);">🔑 靈犀AI引擎設定（對戲＋古風二次元生圖）</strong>
         <span class="badge badge-ok" id="setup-api-badge">本地劇本模式</span>
       </div>
       <div style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">
-        支援 <strong>Google Gemini（自動過濾無額度模型＋429 自動輪詢備援）</strong>、<strong>DeepSeek</strong>、<strong>OpenAI</strong> 或<strong>自訂端點</strong>；設定僅保存在瀏覽器本機，未填寫亦可使用內建劇本引擎完整遊玩。
+        支援 <strong>Google Gemini（對戲＋易次元古風插畫 AI 生圖）</strong>、<strong>DeepSeek</strong>、<strong>OpenAI</strong> 或<strong>自訂端點</strong>；設定僅保存在瀏覽器本機，未填寫亦可啟用高精細本地古風丹青立繪與完整劇本。
       </div>
 
       <div style="margin-bottom:8px;">
@@ -164,14 +179,14 @@
         <select id="setup-provider-select">
           <option value="gemini">Google Gemini（AI Studio 免費／付費通用・相容 AQ. / AIza）</option>
           <option value="deepseek">DeepSeek 深度求索（deepseek-chat・中文古風極佳）</option>
-          <option value="openai">OpenAI ChatGPT（gpt-4o-mini）</option>
+          <option value="openai">OpenAI ChatGPT（gpt-4o-mini / DALL-E 繪圖）</option>
           <option value="custom">自訂 OpenAI 相容端點（OpenRouter / Groq / 本地 Ollama）</option>
         </select>
       </div>
 
       <!-- Gemini 選填指定模型框 -->
       <div id="setup-gemini-model-box" style="margin-bottom:8px;">
-        <label style="font-size:0.74rem; color:var(--muted); display:block; margin-bottom:3px;">指定 Gemini 模型（選填，留空則自動匹配可用標準 Flash 模型）：</label>
+        <label style="font-size:0.74rem; color:var(--muted); display:block; margin-bottom:3px;">指定 Gemini 對話模型（選填，留空則自動匹配可用標準 Flash 模型）：</label>
         <input id="setup-gemini-model" class="input-box" placeholder="留空自動輪詢（如 gemini-3.8-flash / gemini-2.5-flash）" />
       </div>
 
@@ -214,12 +229,12 @@
       <input id="player-name" class="input-box" maxlength="6" placeholder="請輸入閨名（2~6字）" />
 
       <div class="row" style="margin-top:12px; margin-bottom:6px;">
-        <strong style="color:var(--gold);">🎨 丹青立繪畫風（隨位份晉升自動換裝）</strong>
+        <strong style="color:var(--gold);">🎨 易次元古風二次元立繪畫風（隨晉升自動換華服）</strong>
       </div>
       <select id="art-style-select">
-        <option value="gongbi">宮廷工筆重彩（華貴金紅・古典端莊）</option>
-        <option value="ink">江南水墨寫意（煙雨詩意・溫婉超脫）</option>
-        <option value="dunhuang">唯美古風厚塗（金輝流光・鎏金質感）</option>
+        <option value="gongbi">易次元唯美厚塗・宮廷金紅華貴風（精緻眼妝・步搖珠翠）</option>
+        <option value="ink">易次元清冷仙氣・江南煙雨淡雅風（青黛素紗・溫婉詩意）</option>
+        <option value="dunhuang">易次元華麗鎏金・敦煌織金盛裝風（金箔流光・絕代風華）</option>
       </select>
 
       <div class="row" style="margin-top:12px; margin-bottom:4px;">
@@ -287,13 +302,18 @@
     <div class="card" style="padding:10px 12px;">
       <div id="status-badges"></div>
       <div class="portrait-frame">
-        <img id="portrait-img" class="portrait-img" alt="角色立繪" />
+        <span class="portrait-tag-pill" id="portrait-source-pill">🎨 易次元古風插畫</span>
+        <img id="portrait-img" class="portrait-img" alt="古風角色立繪" />
+        <div id="portrait-loading" class="portrait-loading-overlay hidden">
+          <div style="font-size:1.3rem; margin-bottom:6px;">🖌️</div>
+          <div id="portrait-loading-text">正在喚起丹青畫師繪製易次元古風立繪……</div>
+        </div>
         <div class="portrait-footer">
           <div>
             <div id="portrait-title" style="font-weight:700; color:var(--gold); font-size:0.92rem;">沈清禾・常在</div>
             <div id="portrait-pulse" style="font-size:0.78rem; color:var(--muted);">脈象平穩，尚未承恩</div>
           </div>
-          <button class="btn btn-sm btn-gold" data-act="reroll-art" id="btn-reroll-art">🎨 重繪 (3/3)</button>
+          <button class="btn btn-sm btn-gold" data-act="reroll-art" id="btn-reroll-art">🎨 AI重繪 (3/3)</button>
         </div>
       </div>
     </div>
@@ -399,14 +419,14 @@
 <script>
 // ================= 基礎靜態設定資料庫 =================
 const RANKS = [
-  { name: "從八品・官女子", favor: 0, mainSeat: false },
-  { name: "正八品・答應", favor: 12, mainSeat: false },
-  { name: "正七品・常在", favor: 25, mainSeat: false },
-  { name: "正六品・貴人", favor: 42, mainSeat: false },
-  { name: "正五品・嬪", favor: 62, mainSeat: true },
-  { name: "正四品・妃", favor: 80, mainSeat: true },
-  { name: "正三品・貴妃", favor: 94, mainSeat: true },
-  { name: "正一品・皇貴妃", favor: 100, mainSeat: true }
+  { name: "從八品・官女子", favor: 0, mainSeat: false, attireEn: "simple pastel silk Song-Ming dynasty hanfu dress, modest jade hairpin, delicate pearl earrings" },
+  { name: "正八品・答應", favor: 12, mainSeat: false, attireEn: "elegant light embroidered Song-Ming hanfu robe, silver floral hairpins, silk ribbon" },
+  { name: "正七品・常在", favor: 25, mainSeat: false, attireEn: "refined embroidered Song-Ming court hanfu, delicate gold-inlaid jade hairpin, pearl tassels" },
+  { name: "正六品・貴人", favor: 42, mainSeat: false, attireEn: "graceful crimson and ivory embroidered palace hanfu, ornate gold buyao step-shake hairpin" },
+  { name: "正五品・嬪", favor: 62, mainSeat: true, attireEn: "luxurious silk palace robe with golden peony embroidery, elaborate kingfisher feather hairpins and pearl crown" },
+  { name: "正四品・妃", favor: 80, mainSeat: true, attireEn: "magnificent imperial consort palace gown with gold-thread phoenix motifs, jeweled gold hairpin crown" },
+  { name: "正三品・貴妃", favor: 94, mainSeat: true, attireEn: "opulent scarlet and gold royal consort ceremonial hanfu, resplendent golden phoenix tiara with hanging pearl tassels" },
+  { name: "正一品・皇貴妃", favor: 100, mainSeat: true, attireEn: "supreme imperial noble consort grand ceremonial attire, dazzling golden phoenix crown, heavy embroidered silk cape" }
 ];
 
 const FAMILIES = [
@@ -540,8 +560,8 @@ const SCHEME_EVENTS = [
 
 // ================= 主遊戲引擎閉包 =================
 (function(){
-  const STORAGE_KEY = "palace_rpg_v47_auto";
-  const MANUAL_SLOTS = ["palace_rpg_v47_slot1", "palace_rpg_v47_slot2", "palace_rpg_v47_slot3"];
+  const STORAGE_KEY = "palace_rpg_v48_auto";
+  const MANUAL_SLOTS = ["palace_rpg_v48_slot1", "palace_rpg_v48_slot2", "palace_rpg_v48_slot3"];
   const AI_CFG_STORAGE = "palace_rpg_ai_cfg_v47_fixed";
 
   const PROVIDER_META = {
@@ -551,8 +571,8 @@ const SCHEME_EVENTS = [
     custom:   { name: "自訂 OpenAI 相容端點", defaultModel: "gpt-4o-mini" }
   };
 
-  // 快取成功連通的 Gemini 端點與模型（後續對戲秒速直連，不再重複試探）
   let cachedWorkingEndpoint = null;
+  let isGeneratingArt = false;
 
   let state = {
     world: { dynasty: "大靖", reign: "景明", emperor: EMPERORS[0].title, emperorHidden: EMPERORS[0].hidden, queen: QUEENS[0] },
@@ -578,6 +598,7 @@ const SCHEME_EVENTS = [
     rerollLeft: 3,
     artSeed: 1,
     artUrl: "",
+    artSourceLabel: "🎨 易次元古風插畫",
     logs: [],
     memories: [],
     isIntimateLocked: false,
@@ -592,10 +613,10 @@ const SCHEME_EVENTS = [
     div.className = "toast-msg";
     div.textContent = msg;
     document.body.appendChild(div);
-    setTimeout(() => { if (div.parentNode) div.remove(); }, 2800);
+    setTimeout(() => { if (div.parentNode) div.remove(); }, 3000);
   }
 
-  // ================= 通用多模型 AI 引擎適配器（Universal Multi-Model Adapter） =================
+  // ================= 通用多模型 AI 引擎適配器 =================
   function getSavedAiConfig() {
     try {
       const raw = localStorage.getItem(AI_CFG_STORAGE)
@@ -641,7 +662,6 @@ const SCHEME_EVENTS = [
     syncApiBadges();
   }
 
-  // 智慧前綴辨識：貼上金鑰時自動切換最合適的服務商
   function detectProviderFromKey(key, currentProvider) {
     const k = (key || "").trim();
     if (!k) return null;
@@ -702,7 +722,406 @@ const SCHEME_EVENTS = [
     }
   }
 
-  // 統一呼叫入口：分流 Google Gemini 與 OpenAI 相容協議
+  // ================= 易次元唯美古風二次元 AI 繪圖引擎 =================
+  function buildYiCiYuanArtPrompt() {
+    const rankObj = RANKS[state.rankIdx] || RANKS[2];
+    const fam = FAMILIES.find(f => f.id === state.familyId) || FAMILIES[0];
+
+    const stylePrompts = {
+      gongbi: "YiCiYuan (易次元) Chinese visual novel character portrait, semi-realistic 2D anime gufeng thick-painted digital illustration, rich imperial crimson and warm gold color palette, luminous soft cinematic lighting, delicate hand-painted skin shading, detailed phoenix-eye makeup with red eyeshadow, soft rose lips",
+      ink: "YiCiYuan (易次元) Chinese visual novel character portrait, ethereal 2D anime gufeng watercolor and ink-wash digital illustration, misty Jiangnan celadon and ivory palette, gentle poetic moonlight atmosphere, delicate hand-painted features, serene and graceful expression",
+      dunhuang: "YiCiYuan (易次元) Chinese visual novel character portrait, opulent 2D anime gufeng gilded digital illustration, luminous gold-leaf halo and Dunhuang mural-inspired silk ribbons, warm amber and lapis lazuli tones, exquisite hand-painted anime face, radiant noble aura"
+    };
+
+    const personaMood = {
+      "溫婉守拙": "gentle, demure, soft tender gaze, graceful posture",
+      "玲瓏剔透": "clever, poised, subtle knowing smile, captivating intelligent eyes",
+      "清高風骨": "proud, aloof, cool noble elegance, refined chin slightly raised",
+      "端方知禮": "dignified, serene, virtuous imperial lady demeanor",
+      "暗藏機鋒": "alluring, mysterious, alluring half-smile, sharp expressive eyes",
+      "冷眼旁觀": "calm, observant, cool detached beauty",
+      "胸懷丘壑": "scholarly, composed, refined intellectual grace",
+      "未雨綢繆": "cautious, composed, subtle enigmatic charm",
+      "財帛開路": "radiant, charming, lively aristocratic beauty"
+    };
+
+    const moodStr = personaMood[state.persona] || "graceful, poetic, captivating classical Chinese beauty";
+    const famHint = fam.id === "general" ? "hint of heroic noble poise" : fam.id === "scholar" ? "scholarly poetic elegance" : "aristocratic refinement";
+
+    return `${stylePrompts[state.artStyle] || stylePrompts.gongbi}, ${moodStr}, ${famHint}, wearing ${rankObj.attireEn}, intricate classical Chinese updo hairstyle with flowing hair strands, upper-body half-length portrait facing slightly angled, blurred traditional Chinese palace pavilion background with floating petals and warm lantern bokeh, masterwork 2D otome game CG art. Strictly NO real life photography, NO photorealistic skin, NO 3D render, pure 2D hand-painted anime gufeng illustration.`;
+  }
+
+  async function generatePortraitWithAI(forceToast = false) {
+    if (isGeneratingArt) return;
+    const cfg = getSavedAiConfig();
+    const loadingEl = document.getElementById("portrait-loading");
+    const loadingText = document.getElementById("portrait-loading-text");
+    const pillEl = document.getElementById("portrait-source-pill");
+
+    // 沒有填 API Key 或選擇純文字模型（如 DeepSeek）時，直接使用高精細易次元風二次元古風插畫
+    if (!cfg.apiKey || (cfg.provider !== "gemini" && cfg.provider !== "openai")) {
+      state.artUrl = buildHighDetailGufengIllustration(state.rankIdx, state.artStyle, state.artSeed);
+      state.artSourceLabel = "🎨 易次元古風插畫（本地丹青）";
+      if (pillEl) pillEl.textContent = state.artSourceLabel;
+      const imgEl = document.getElementById("portrait-img");
+      if (imgEl) imgEl.src = state.artUrl;
+      autoSave();
+      if (forceToast && cfg.apiKey && cfg.provider === "deepseek") {
+        showToast("ℹ️ DeepSeek 僅支援文字對戲，已為你切換精緻古風插畫款式！");
+      }
+      return;
+    }
+
+    isGeneratingArt = true;
+    if (loadingEl) loadingEl.classList.remove("hidden");
+    if (loadingText) loadingText.textContent = "🖌️ 正在以易次元古風畫風繪製角色立繪（約 5～10 秒）……";
+
+    const promptText = buildYiCiYuanArtPrompt();
+    let generatedDataUrl = null;
+    let usedModelLabel = "";
+    let lastFailReason = "";
+
+    try {
+      if (cfg.provider === "gemini") {
+        const encodedKey = encodeURIComponent(cfg.apiKey);
+
+        // 通道 1：Google Imagen 3.0 專業插畫生成接口
+        const imagenModels = ["imagen-3.0-generate-002", "imagen-3.0-fast-generate-001"];
+        for (const imModel of imagenModels) {
+          if (generatedDataUrl) break;
+          const imAttempts = [
+            {
+              url: `https://generativelanguage.googleapis.com/v1beta/models/${imModel}:predict`,
+              headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.apiKey }
+            },
+            {
+              url: `https://generativelanguage.googleapis.com/v1beta/models/${imModel}:predict?key=${encodedKey}`,
+              headers: { "Content-Type": "application/json" }
+            }
+          ];
+          for (const req of imAttempts) {
+            try {
+              const ctrl = new AbortController();
+              const t = setTimeout(() => ctrl.abort(), 14000);
+              const res = await fetch(req.url, {
+                method: "POST",
+                headers: req.headers,
+                signal: ctrl.signal,
+                body: JSON.stringify({
+                  instances: [{ prompt: promptText }],
+                  parameters: { sampleCount: 1, aspectRatio: "3:4", personGeneration: "allow_adult" }
+                })
+              });
+              clearTimeout(t);
+              if (res.ok) {
+                const data = await res.json();
+                const b64 = data?.predictions?.[0]?.bytesBase64Encoded;
+                const mime = data?.predictions?.[0]?.mimeType || "image/png";
+                if (b64) {
+                  generatedDataUrl = `data:${mime};base64,${b64}`;
+                  usedModelLabel = `✨ AI 繪圖・${imModel}`;
+                  break;
+                }
+              } else {
+                lastFailReason = `HTTP ${res.status}`;
+                if (res.status === 429 || res.status === 404) break;
+              }
+            } catch (e) {}
+          }
+        }
+
+        // 通道 2：Gemini 原生多模態生圖模型（gemini-2.5-flash-image / gemini-2.0-flash-exp-image-generation）
+        const nativeImgModels = ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"];
+        for (const nm of nativeImgModels) {
+          if (generatedDataUrl) break;
+          const nmAttempts = [
+            {
+              url: `https://generativelanguage.googleapis.com/v1beta/models/${nm}:generateContent`,
+              headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.apiKey }
+            },
+            {
+              url: `https://generativelanguage.googleapis.com/v1beta/models/${nm}:generateContent?key=${encodedKey}`,
+              headers: { "Content-Type": "application/json" }
+            }
+          ];
+          for (const req of nmAttempts) {
+            try {
+              const ctrl = new AbortController();
+              const t = setTimeout(() => ctrl.abort(), 14000);
+              const res = await fetch(req.url, {
+                method: "POST",
+                headers: req.headers,
+                signal: ctrl.signal,
+                body: JSON.stringify({
+                  contents: [{ role: "user", parts: [{ text: `Generate an illustration: ${promptText}` }] }],
+                  generationConfig: { responseModalities: ["IMAGE"] }
+                })
+              });
+              clearTimeout(t);
+              if (res.ok) {
+                const data = await res.json();
+                const parts = data?.candidates?.[0]?.content?.parts || [];
+                const imgPart = parts.find(p => p.inlineData && p.inlineData.data);
+                if (imgPart) {
+                  const mime = imgPart.inlineData.mimeType || "image/png";
+                  generatedDataUrl = `data:${mime};base64,${imgPart.inlineData.data}`;
+                  usedModelLabel = `✨ AI 繪圖・${nm}`;
+                  break;
+                }
+              } else {
+                lastFailReason = `HTTP ${res.status}`;
+                if (res.status === 429 || res.status === 404) break;
+              }
+            } catch (e) {}
+          }
+        }
+      } else if (cfg.provider === "openai") {
+        // OpenAI DALL-E 3 易次元古風二次元生圖
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 18000);
+          const res = await fetch("https://api.openai.com/v1/images/generations", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${cfg.apiKey}`
+            },
+            signal: ctrl.signal,
+            body: JSON.stringify({
+              model: "dall-e-3",
+              prompt: promptText,
+              n: 1,
+              size: "1024x1024",
+              response_format: "b64_json"
+            })
+          });
+          clearTimeout(t);
+          if (res.ok) {
+            const data = await res.json();
+            const b64 = data?.data?.[0]?.b64_json;
+            if (b64) {
+              generatedDataUrl = `data:image/png;base64,${b64}`;
+              usedModelLabel = "✨ AI 繪圖・DALL-E 3";
+            }
+          } else {
+            lastFailReason = `HTTP ${res.status}`;
+          }
+        } catch (e) {}
+      }
+    } finally {
+      isGeneratingArt = false;
+      if (loadingEl) loadingEl.classList.add("hidden");
+    }
+
+    if (generatedDataUrl) {
+      state.artUrl = generatedDataUrl;
+      state.artSourceLabel = usedModelLabel;
+      if (pillEl) pillEl.textContent = usedModelLabel;
+      const imgEl = document.getElementById("portrait-img");
+      if (imgEl) imgEl.src = state.artUrl;
+      autoSave();
+      if (forceToast) showToast(`✨ 易次元古風立繪繪製完成（${usedModelLabel}）！`);
+    } else {
+      // 若免費版 API 額度不包含生圖模型（Free Tier 常見限制），無縫退回高精細古風二次元插畫
+      state.artUrl = buildHighDetailGufengIllustration(state.rankIdx, state.artStyle, state.artSeed);
+      state.artSourceLabel = "🎨 易次元古風插畫（丹青備援）";
+      if (pillEl) pillEl.textContent = state.artSourceLabel;
+      const imgEl = document.getElementById("portrait-img");
+      if (imgEl) imgEl.src = state.artUrl;
+      autoSave();
+      if (forceToast) {
+        showToast(`ℹ️ 當前 API 免費層未開放生圖模型（${lastFailReason || "額度限制"}），已自動啟用精緻古風插畫！`);
+      }
+    }
+  }
+
+  // 高精細易次元風二次元古風美人插畫生成器（徹底取代圓臉小人，含五官、柳葉眉、眼妝、高髻步搖、交領繡花華服）
+  function buildHighDetailGufengIllustration(rankIdx, style, seed) {
+    const themes = {
+      gongbi: {
+        bgTop: "#3d1220", bgMid: "#6e1f36", bgBot: "#1c0910",
+        robeMain: "#9c223b", robeSub: "#d49b4b", robeInner: "#f7e7d4",
+        hair: "#191116", hairHi: "#3d2a34", accent: "#f5d38c", eyeColor: "#2d161c",
+        petal: "#f4a4b4"
+      },
+      ink: {
+        bgTop: "#1c2e38", bgMid: "#365666", bgBot: "#101b21",
+        robeMain: "#3a6375", robeSub: "#9ec4cf", robeInner: "#f2f7f8",
+        hair: "#171c21", hairHi: "#34414d", accent: "#e6d7b8", eyeColor: "#1b2830",
+        petal: "#cde3e8"
+      },
+      dunhuang: {
+        bgTop: "#3b230d", bgMid: "#7a4716", bgBot: "#1a0e05",
+        robeMain: "#8f4917", robeSub: "#f0c265", robeInner: "#fcf0dc",
+        hair: "#1c130d", hairHi: "#473121", accent: "#ffe099", eyeColor: "#2e1a0c",
+        petal: "#ffd685"
+      }
+    };
+    const t = themes[style] || themes.gongbi;
+    const v = (seed || 1) % 3;
+
+    // 依位份升級華麗頭飾與鳳冠
+    let headpieceSvg = "";
+    if (rankIdx >= 6) {
+      // 貴妃／皇貴妃：九鳳珠翠金冠＋流蘇步搖
+      headpieceSvg = `
+        <path d="M210,92 Q260,42 310,92 L298,104 Q260,68 222,104 Z" fill="url(#goldGrad)" stroke="#7a4c14" stroke-width="1.5"/>
+        <polygon points="260,36 250,66 270,66" fill="#ff5e6c" stroke="#ffe39f" stroke-width="1.5"/>
+        <circle cx="235" cy="68" r="5.5" fill="#7ce0d3" stroke="#ffe39f" stroke-width="1.2"/>
+        <circle cx="285" cy="68" r="5.5" fill="#7ce0d3" stroke="#ffe39f" stroke-width="1.2"/>
+        <circle cx="260" cy="76" r="6.5" fill="#ff4d6d" stroke="#ffe39f" stroke-width="1.5"/>
+        <!-- 兩側長流蘇步搖 -->
+        <line x1="205" y1="108" x2="200" y2="178" stroke="#f5d38c" stroke-width="1.6"/>
+        <circle cx="200" cy="145" r="3" fill="#fff6e0"/>
+        <circle cx="200" cy="180" r="4.5" fill="#ff6b81"/>
+        <line x1="315" y1="108" x2="320" y2="178" stroke="#f5d38c" stroke-width="1.6"/>
+        <circle cx="320" cy="145" r="3" fill="#fff6e0"/>
+        <circle cx="320" cy="180" r="4.5" fill="#ff6b81"/>
+      `;
+    } else if (rankIdx >= 4) {
+      // 嬪／妃：點翠金鳳步搖與珠花
+      headpieceSvg = `
+        <path d="M225,92 Q260,56 295,92 Q260,78 225,92 Z" fill="url(#goldGrad)"/>
+        <circle cx="260" cy="74" r="6" fill="#56cfe1" stroke="#f5d38c" stroke-width="1.5"/>
+        <circle cx="238" cy="84" r="4" fill="#ff758f"/>
+        <circle cx="282" cy="84" r="4" fill="#ff758f"/>
+        <line x1="210" y1="106" x2="206" y2="164" stroke="#f5d38c" stroke-width="1.4"/>
+        <circle cx="206" cy="166" r="3.8" fill="#fff3d6"/>
+        <line x1="310" y1="106" x2="314" y2="164" stroke="#f5d38c" stroke-width="1.4"/>
+        <circle cx="314" cy="166" r="3.8" fill="#fff3d6"/>
+      `;
+    } else {
+      // 官女子～貴人：精緻白玉碧璽花簪＋珍珠耳墜
+      headpieceSvg = `
+        <line x1="212" y1="98" x2="306" y2="78" stroke="url(#goldGrad)" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="296" cy="80" r="6.5" fill="#fff7e6" stroke="#d49b4b" stroke-width="1.5"/>
+        <circle cx="284" cy="83" r="4" fill="#f28482"/>
+        <circle cx="260" cy="86" r="4.5" fill="#f5d38c"/>
+      `;
+    }
+
+    // 披帛仙氣飄帶（隨畫風或高位份顯示）
+    const ribbonSvg = (rankIdx >= 3 || style === "dunhuang" || style === "ink")
+      ? `<path d="M162,250 Q125,305 145,380 L172,380 Q155,310 185,265 Z" fill="${t.robeSub}" opacity="0.55"/>
+         <path d="M358,250 Q395,305 375,380 L348,380 Q365,310 335,265 Z" fill="${t.robeSub}" opacity="0.55"/>`
+      : "";
+
+    const eyeTilt = v === 1 ? -1.5 : v === 2 ? 1.2 : 0;
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="380" viewBox="0 0 520 380">
+      <defs>
+        <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="${t.bgTop}"/>
+          <stop offset="55%" stop-color="${t.bgMid}"/>
+          <stop offset="100%" stop-color="${t.bgBot}"/>
+        </linearGradient>
+        <radialGradient id="haloGrad" cx="50%" cy="38%" r="48%">
+          <stop offset="0%" stop-color="#ffe7ba" stop-opacity="0.45"/>
+          <stop offset="65%" stop-color="#f5c07a" stop-opacity="0.12"/>
+          <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="skinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#fde8dc"/>
+          <stop offset="70%" stop-color="#f7d3c1"/>
+          <stop offset="100%" stop-color="#eab9a4"/>
+        </linearGradient>
+        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fff0c2"/>
+          <stop offset="50%" stop-color="#e4b45e"/>
+          <stop offset="100%" stop-color="#9e6d24"/>
+        </linearGradient>
+        <linearGradient id="robeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="${t.robeMain}"/>
+          <stop offset="100%" stop-color="#1a0910"/>
+        </linearGradient>
+      </defs>
+
+      <!-- 背景與月暈光影 -->
+      <rect width="520" height="380" fill="url(#bgGrad)"/>
+      <circle cx="260" cy="148" r="155" fill="url(#haloGrad)"/>
+      <circle cx="260" cy="142" r="112" fill="none" stroke="${t.accent}" stroke-width="1" stroke-dasharray="4 6" opacity="0.45"/>
+
+      <!-- 飄落花瓣光點 -->
+      <ellipse cx="110" cy="85" rx="6" ry="3" transform="rotate(28 110 85)" fill="${t.petal}" opacity="0.55"/>
+      <ellipse cx="415" cy="110" rx="5" ry="2.5" transform="rotate(-35 415 110)" fill="${t.petal}" opacity="0.5"/>
+      <ellipse cx="135" cy="215" rx="5" ry="2.5" transform="rotate(-20 135 215)" fill="${t.petal}" opacity="0.45"/>
+      <ellipse cx="395" cy="230" rx="6" ry="3" transform="rotate(40 395 230)" fill="${t.petal}" opacity="0.5"/>
+
+      <!-- 後層長髮披肩 -->
+      <path d="M188,118 Q166,210 174,350 L346,350 Q354,210 332,118 Z" fill="${t.hair}"/>
+      <!-- 高髻雲鬢 -->
+      <ellipse cx="260" cy="76" rx="44" ry="30" fill="${t.hair}"/>
+      <ellipse cx="222" cy="96" rx="26" ry="22" fill="${t.hairHi}"/>
+      <ellipse cx="298" cy="96" rx="26" ry="22" fill="${t.hairHi}"/>
+
+      <!-- 纖細脖頸與鎖骨陰影 -->
+      <path d="M242,192 L240,236 L280,236 L278,192 Z" fill="url(#skinGrad)"/>
+      <path d="M242,196 Q260,210 278,196 L278,208 Q260,218 242,208 Z" fill="#d99b84" opacity="0.5"/>
+
+      <!-- 交領宋明漢服與刺繡披帛 -->
+      ${ribbonSvg}
+      <path d="M132,380 Q152,248 225,228 L295,228 Q368,248 388,380 Z" fill="url(#robeGrad)" stroke="${t.accent}" stroke-width="1.8"/>
+      <!-- 交領白色中衣與金線領緣 -->
+      <polygon points="226,228 260,295 294,228 276,228 260,264 244,228" fill="${t.robeInner}"/>
+      <path d="M222,229 L260,302 L298,229" fill="none" stroke="${t.robeSub}" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M222,229 L260,302 L298,229" fill="none" stroke="${t.accent}" stroke-width="1.5" stroke-linejoin="round"/>
+      <!-- 胸前宮廷團花暗紋 -->
+      <circle cx="212" cy="306" r="18" fill="none" stroke="${t.accent}" stroke-width="1.2" opacity="0.45"/>
+      <circle cx="308" cy="306" r="18" fill="none" stroke="${t.accent}" stroke-width="1.2" opacity="0.45"/>
+
+      <!-- 精緻瓜子臉型 -->
+      <path d="M212,118 C212,166 232,198 260,204 C288,198 308,166 308,118 C308,88 286,76 260,76 C234,76 212,88 212,118 Z" fill="url(#skinGrad)"/>
+
+      <!-- 兩側垂落鬢髮修飾臉龐 -->
+      <path d="M214,104 Q204,155 218,218 Q210,165 220,122 Z" fill="${t.hair}"/>
+      <path d="M306,104 Q316,155 302,218 Q310,165 300,122 Z" fill="${t.hair}"/>
+      <!-- 額前碎劉海 -->
+      <path d="M214,112 Q238,84 260,96 Q282,84 306,112 Q284,74 260,74 Q236,74 214,112 Z" fill="${t.hair}"/>
+
+      <!-- 珍珠耳墜 -->
+      <circle cx="210" cy="158" r="3.5" fill="#fff8eb" stroke="${t.accent}" stroke-width="1"/>
+      <circle cx="310" cy="158" r="3.5" fill="#fff8eb" stroke="${t.accent}" stroke-width="1"/>
+
+      <!-- 遠山柳葉眉 -->
+      <path d="M224,126 Q238,120 250,126" fill="none" stroke="#2b1b1e" stroke-width="2" stroke-linecap="round"/>
+      <path d="M270,126 Q282,120 296,126" fill="none" stroke="#2b1b1e" stroke-width="2" stroke-linecap="round"/>
+
+      <!-- 丹鳳眼眸與眼尾紅暈妝容 -->
+      <g transform="rotate(${eyeTilt} 237 137)">
+        <ellipse cx="236" cy="138" rx="11" ry="4.5" fill="#e87a84" opacity="0.32"/>
+        <path d="M225,137 Q237,130 249,137 Q237,143 225,137 Z" fill="#fffaf7"/>
+        <circle cx="237" cy="137" r="4.8" fill="${t.eyeColor}"/>
+        <circle cx="235.5" cy="135.5" r="1.6" fill="#ffffff"/>
+        <path d="M223,137 Q237,129 251,137" fill="none" stroke="#1e1014" stroke-width="2.2" stroke-linecap="round"/>
+      </g>
+      <g transform="rotate(${-eyeTilt} 283 137)">
+        <ellipse cx="284" cy="138" rx="11" ry="4.5" fill="#e87a84" opacity="0.32"/>
+        <path d="M271,137 Q283,130 295,137 Q283,143 271,137 Z" fill="#fffaf7"/>
+        <circle cx="283" cy="137" r="4.8" fill="${t.eyeColor}"/>
+        <circle cx="281.5" cy="135.5" r="1.6" fill="#ffffff"/>
+        <path d="M269,137 Q283,129 297,137" fill="none" stroke="#1e1014" stroke-width="2.2" stroke-linecap="round"/>
+      </g>
+
+      <!-- 眉心花鈿 -->
+      <path d="M260,113 L262.5,117 L260,121 L257.5,117 Z" fill="#c92a42"/>
+
+      <!-- 柔美腮紅與小巧鼻影 -->
+      <ellipse cx="228" cy="151" rx="9" ry="5" fill="#eb8a90" opacity="0.28"/>
+      <ellipse cx="292" cy="151" rx="9" ry="5" fill="#eb8a90" opacity="0.28"/>
+      <path d="M260,141 L258,157 L262,158" fill="none" stroke="#d49681" stroke-width="1.4" stroke-linecap="round"/>
+
+      <!-- 絳唇點朱（花瓣唇） -->
+      <path d="M250,173 Q255,170 260,172 Q265,170 270,173 Q260,176 250,173 Z" fill="#b82942"/>
+      <path d="M251,173 Q260,181 269,173 Q260,176 251,173 Z" fill="#d9415b"/>
+      <ellipse cx="260" cy="175.5" rx="3" ry="1" fill="#ffccd5" opacity="0.6"/>
+
+      <!-- 頭飾與步搖珠翠 -->
+      ${headpieceSvg}
+    </svg>`;
+    return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+  }
+
+  // ================= 對話模型呼叫（自動過濾無額度模型＋429 輪詢） =================
   async function callUniversalAI(prompt, systemInstruction, isTest = false, overrideCfg = null) {
     const cfg = overrideCfg || getSavedAiConfig();
     const apiKey = (cfg.apiKey || "").trim();
@@ -716,7 +1135,6 @@ const SCHEME_EVENTS = [
     return await callOpenAICompatibleAdapter(cfg, prompt, systemInstruction, isTest);
   }
 
-  // 過濾掉免費層額度為 0 的特殊/實驗型號（例如 gemini-omni-1.2-flash、exp、live、tts 等）
   function isStandardTextGeminiModel(modelName) {
     if (!modelName) return false;
     const lower = modelName.toLowerCase();
@@ -731,7 +1149,6 @@ const SCHEME_EVENTS = [
     return lower.includes("flash") || lower.includes("pro");
   }
 
-  // 向 generativelanguage.googleapis.com 查詢此帳號可用模型清單（嚴格避開 aiplatform 403）
   async function discoverStandardGeminiModels(apiKey) {
     const encodedKey = encodeURIComponent(apiKey);
     const listAttempts = [
@@ -791,7 +1208,6 @@ const SCHEME_EVENTS = [
     return uniqueList;
   }
 
-  // Google Gemini 智能適配器：支援 429 / 404 自動輪詢備援，絕不卡死在 limit: 0 模型
   async function callGeminiSmartAdapter(cfg, prompt, systemInstruction, isTest) {
     const apiKey = cfg.apiKey;
     const encodedKey = encodeURIComponent(apiKey);
@@ -808,7 +1224,6 @@ const SCHEME_EVENTS = [
       payload.systemInstruction = { parts: [{ text: systemInstruction }] };
     }
 
-    // 組裝候選標準模型清單（先放用戶手動指定 -> 快取可用模型 -> 動態查詢清單 -> 內建主力清單）
     let candidateModels = [];
     if (userSpecifiedModel) {
       candidateModels.push(userSpecifiedModel);
@@ -827,7 +1242,6 @@ const SCHEME_EVENTS = [
     ];
     candidateModels = [...new Set([...candidateModels, ...discovered, ...hardcodedDefaults])].slice(0, 7);
 
-    // 針對每個候選模型，先嘗試 x-goog-api-key Header，若被拒再嘗試 ?key= Query
     const attempts = [];
     for (const mid of candidateModels) {
       attempts.push({
@@ -846,7 +1260,6 @@ const SCHEME_EVENTS = [
       });
     }
 
-    // 若非測試模式且已有快取成功通道，優先置頂
     if (!isTest && cachedWorkingEndpoint) {
       const idx = attempts.findIndex(a => a.model === cachedWorkingEndpoint.model && a.authType === cachedWorkingEndpoint.authType);
       if (idx > 0) {
@@ -888,8 +1301,6 @@ const SCHEME_EVENTS = [
           lastError = errMsg;
           triedSummary.push(`${ep.model}(${res.status})`);
 
-          // 關鍵修復：遇到 429（如某型號免費額度為 0 或暫時限流）或 404（型號不存在），
-          // 直接跳過同模型的另一種驗證方式，立刻切換測試清單中的下一個標準模型！
           if (res.status === 429 || res.status === 404) {
             if (ep.authType === "header" && attempts[i + 1] && attempts[i + 1].model === ep.model) {
               i++;
@@ -897,7 +1308,6 @@ const SCHEME_EVENTS = [
             continue;
           }
 
-          // 若同模型 Header 驗證收到 400/401/403，允許嘗試該模型的 ?key= Query 驗證
           if (ep.authType === "header") continue;
           break;
         }
@@ -986,45 +1396,6 @@ const SCHEME_EVENTS = [
     }
   }
 
-  // 丹青程序化 SVG 立繪生成器（隨位份晉升自動換華服鳳冠）
-  function getFallbackArt(rankIdx, style, seed) {
-    const palettes = {
-      gongbi:   ["#8f2238", "#a8324a", "#b84a39", "#7d1d3f"],
-      ink:      ["#2f4858", "#33658a", "#4a5759", "#3d405b"],
-      dunhuang: ["#7c4d12", "#8f3d1e", "#6b3e14", "#9e5a16"]
-    };
-    const arr = palettes[style] || palettes.gongbi;
-    const bg = arr[(rankIdx + (seed || 0)) % arr.length];
-    const crown = rankIdx >= 6
-      ? `<polygon points="222,72 260,34 298,72" fill="#f5da9e" stroke="#8f2238" stroke-width="2"/><circle cx="260" cy="32" r="7" fill="#ff595e"/><circle cx="236" cy="54" r="4" fill="#fff"/><circle cx="284" cy="54" r="4" fill="#fff"/>`
-      : rankIdx >= 4
-      ? `<polygon points="235,68 260,42 285,68" fill="#e4be7a"/><circle cx="260" cy="40" r="6" fill="#ff6b6b"/>`
-      : `<circle cx="260" cy="66" r="9" fill="#e4be7a"/>`;
-    const robeTrim = rankIdx >= 4 ? `stroke="#f5da9e" stroke-width="4.5"` : `stroke="#e4be7a" stroke-width="2.5"`;
-    const halo = style === "dunhuang"
-      ? `<circle cx="260" cy="135" r="106" fill="none" stroke="#f5da9e" stroke-width="2" stroke-dasharray="6 4" opacity="0.75"/>`
-      : "";
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="360" viewBox="0 0 520 360">
-      <defs>
-        <radialGradient id="g" cx="50%" cy="35%" r="65%">
-          <stop offset="0%" stop-color="#f7d9a8" stop-opacity="0.38"/>
-          <stop offset="100%" stop-color="${bg}" stop-opacity="1"/>
-        </radialGradient>
-      </defs>
-      <rect width="520" height="360" fill="url(#g)"/>
-      ${halo}
-      <circle cx="260" cy="135" r="78" fill="#f7e2d2" stroke="#e4be7a" stroke-width="3"/>
-      <path d="M180 120 Q260 35 340 120 Q335 70 260 65 Q185 70 180 120 Z" fill="#1e1116"/>
-      ${crown}
-      <circle cx="236" cy="130" r="5" fill="#2b171d"/>
-      <circle cx="284" cy="130" r="5" fill="#2b171d"/>
-      <path d="M250 156 Q260 165 270 156" stroke="#b52d49" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-      <path d="M150 360 Q182 232 260 232 Q338 232 370 360 Z" fill="${bg}" ${robeTrim}/>
-      <text x="260" y="334" fill="#f5ebe0" font-size="14" text-anchor="middle" font-family="serif">【${state.name}・${RANKS[state.rankIdx].name}】</text>
-    </svg>`;
-    return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-  }
-
   function addLog(txt) {
     const stamp = `${state.world.dynasty || "大靖"}${state.world.reign}${state.year}年・${SEASONS[state.seasonIdx]}${TENS[state.tenIdx]}`;
     state.logs.unshift(`【${stamp}】${txt}`);
@@ -1100,9 +1471,11 @@ const SCHEME_EVENTS = [
       document.getElementById("quiz-screen").classList.add("hidden");
       document.getElementById("game-screen").classList.remove("hidden");
       const fam = FAMILIES.find(f => f.id === state.familyId) || FAMILIES[0];
-      state.artUrl = getFallbackArt(state.rankIdx, state.artStyle, state.artSeed);
+      state.artUrl = buildHighDetailGufengIllustration(state.rankIdx, state.artStyle, state.artSeed);
       addLog(`燭下問心定下【${state.persona}】心性，以【${fam.name}】出身入宮，初封【${RANKS[state.rankIdx].name}】。`);
       refreshHUD();
+      // 若已填寫支援生圖的 API Key，自動啟動易次元古風二次元 AI 繪圖
+      generatePortraitWithAI(false);
       return;
     }
     const qObj = QUIZ_QUESTIONS[quizStep];
@@ -1138,8 +1511,9 @@ const SCHEME_EVENTS = [
       addLog(`聖恩浩蕩，晉封為【${RANKS[state.rankIdx].name}】！`);
     }
     if (promoted) {
-      state.artUrl = getFallbackArt(state.rankIdx, state.artStyle, state.artSeed);
-      showToast(`🎊 恭喜晉封為【${RANKS[state.rankIdx].name}】！`);
+      state.artUrl = buildHighDetailGufengIllustration(state.rankIdx, state.artStyle, state.artSeed);
+      showToast(`🎊 恭喜晉封為【${RANKS[state.rankIdx].name}】！正在為你換裝重繪……`);
+      generatePortraitWithAI(false);
     }
   }
 
@@ -1195,7 +1569,13 @@ const SCHEME_EVENTS = [
       <div class="badge">🗝️ 手握密證把柄：${state.evidenceCount} 件</div>
     `;
 
-    document.getElementById("portrait-img").src = state.artUrl || getFallbackArt(state.rankIdx, state.artStyle, state.artSeed);
+    const imgEl = document.getElementById("portrait-img");
+    if (imgEl) {
+      imgEl.src = state.artUrl || buildHighDetailGufengIllustration(state.rankIdx, state.artStyle, state.artSeed);
+    }
+    const pillEl = document.getElementById("portrait-source-pill");
+    if (pillEl) pillEl.textContent = state.artSourceLabel || "🎨 易次元古風插畫";
+
     document.getElementById("portrait-title").textContent = `${state.name}・${rankObj.name.split("・")[1]}`;
     const pulseEl = document.getElementById("portrait-pulse");
     if (state.pregnantMonth > 0) {
@@ -2025,19 +2405,19 @@ const SCHEME_EVENTS = [
       const pMeta = PROVIDER_META[cfg.provider] || PROVIDER_META.gemini;
       content.innerHTML = `
         <div style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">
-          自由切換 <strong>Gemini（自動過濾無額度模型＋429 自動輪詢備援）</strong>、<strong>DeepSeek</strong>、<strong>OpenAI</strong> 或<strong>自訂端點</strong>。
+          自由切換 <strong>Gemini（對戲＋易次元古風插畫生圖）</strong>、<strong>DeepSeek</strong>、<strong>OpenAI</strong> 或<strong>自訂端點</strong>。
         </div>
         <div style="margin-bottom:8px;">
           <label style="font-size:0.76rem; color:var(--gold-light); display:block; margin-bottom:4px;">選擇 AI 服務商：</label>
           <select id="modal-provider-select">
             <option value="gemini" ${cfg.provider === "gemini" ? "selected" : ""}>Google Gemini（AI Studio 免費／付費通用・相容 AQ. / AIza）</option>
             <option value="deepseek" ${cfg.provider === "deepseek" ? "selected" : ""}>DeepSeek 深度求索（deepseek-chat）</option>
-            <option value="openai" ${cfg.provider === "openai" ? "selected" : ""}>OpenAI ChatGPT（gpt-4o-mini）</option>
+            <option value="openai" ${cfg.provider === "openai" ? "selected" : ""}>OpenAI ChatGPT（gpt-4o-mini / DALL-E 繪圖）</option>
             <option value="custom" ${cfg.provider === "custom" ? "selected" : ""}>自訂 OpenAI 相容端點（OpenRouter / Groq / 本地 Ollama）</option>
           </select>
         </div>
         <div id="modal-gemini-model-box" class="${cfg.provider === "gemini" ? "" : "hidden"}" style="margin-bottom:8px;">
-          <label style="font-size:0.74rem; color:var(--muted); display:block; margin-bottom:3px;">指定 Gemini 模型（選填，留空自動輪詢標準 Flash 模型）：</label>
+          <label style="font-size:0.74rem; color:var(--muted); display:block; margin-bottom:3px;">指定 Gemini 對話模型（選填，留空自動輪詢標準 Flash 模型）：</label>
           <input id="modal-gemini-model" class="input-box" value="${cfg.geminiModel}" placeholder="留空自動輪詢（如 gemini-3.8-flash / gemini-2.5-flash）" />
         </div>
         <div id="modal-custom-fields" class="${cfg.provider === "custom" ? "" : "hidden"}" style="background:#170c11; padding:8px; border-radius:10px; border:1px solid var(--border); margin-bottom:8px;">
@@ -2057,7 +2437,7 @@ const SCHEME_EVENTS = [
           <button class="btn" style="padding:9px; font-size:0.86rem;" data-act="clear-modal-key">清除</button>
         </div>
         <div id="modal-api-status" style="font-size:0.82rem; color:var(--gold-light); margin-top:8px; white-space:pre-line;">
-          ${cfg.apiKey ? `目前狀態：已載入 ${pMeta.name}（...${cfg.apiKey.slice(-4)}）` : "目前狀態：未填寫金鑰（使用本地劇本引擎）"}
+          ${cfg.apiKey ? `目前狀態：已載入 ${pMeta.name}（...${cfg.apiKey.slice(-4)}）` : "目前狀態：未填寫金鑰（使用本地劇本與丹青插畫引擎）"}
         </div>
       `;
     } else if (type === "save") {
@@ -2108,7 +2488,6 @@ const SCHEME_EVENTS = [
     }
   }
 
-  // 監聽服務商下拉選單切換與智慧金鑰前綴辨識
   document.addEventListener("change", (e) => {
     if (e.target.id === "setup-provider-select") {
       toggleProviderFields("setup", e.target.value);
@@ -2222,12 +2601,14 @@ const SCHEME_EVENTS = [
     } else if (act === "send-freetalk") {
       handleFreeTalk();
     } else if (act === "reroll-art") {
-      if (state.rerollLeft <= 0) return;
+      if (state.rerollLeft <= 0) {
+        showToast("⚠️ 本局重繪次數已用盡（晉升位份時仍會自動換裝重繪）！");
+        return;
+      }
       state.rerollLeft--;
       state.artSeed++;
-      document.getElementById("btn-reroll-art").textContent = `🎨 重繪 (${state.rerollLeft}/3)`;
-      state.artUrl = getFallbackArt(state.rankIdx, state.artStyle, state.artSeed);
-      refreshHUD();
+      document.getElementById("btn-reroll-art").textContent = `🎨 AI重繪 (${state.rerollLeft}/3)`;
+      await generatePortraitWithAI(true);
     } else if (act === "open-stats") openModal("stats");
     else if (act === "open-log") openModal("log");
     else if (act === "open-factions") openModal("factions");
@@ -2292,11 +2673,18 @@ const SCHEME_EVENTS = [
       const idx = parseInt(target.getAttribute("data-slot"), 10);
       const slotKey = MANUAL_SLOTS[idx];
       try {
-        localStorage.setItem(slotKey, JSON.stringify(state));
+        // 避免 base64 AI 大圖塞爆 localStorage 5MB 上限，存檔時僅保留向量插畫或輕量狀態
+        const saveCopy = Object.assign({}, state);
+        if (saveCopy.artUrl && saveCopy.artUrl.startsWith("data:image/png")) {
+          saveCopy.artUrl = buildHighDetailGufengIllustration(state.rankIdx, state.artStyle, state.artSeed);
+        }
+        localStorage.setItem(slotKey, JSON.stringify(saveCopy));
         const infoEl = document.getElementById(`slot-info-${idx}`);
         if (infoEl) infoEl.textContent = `✅ 剛剛已保存：【${state.name}・${RANKS[state.rankIdx].name}】${state.world.reign}${state.year}年（聖寵 ${state.favor}）`;
         showToast(`✅ 已保存到檔位 ${idx + 1}！`);
-      } catch (err) {}
+      } catch (err) {
+        showToast("⚠️ 瀏覽器儲存空間已滿，建議使用下方「生成存檔碼」備份！");
+      }
     } else if (act === "slot-load") {
       const idx = parseInt(target.getAttribute("data-slot"), 10);
       const slotKey = MANUAL_SLOTS[idx];
@@ -2312,12 +2700,20 @@ const SCHEME_EVENTS = [
         showToast(`📂 已讀取檔位 ${idx + 1}！`);
       } catch (err) { showToast("❌ 讀取失敗"); }
     } else if (act === "gen-code") {
-      const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      const saveCopy = Object.assign({}, state);
+      if (saveCopy.artUrl && saveCopy.artUrl.startsWith("data:image/png")) {
+        saveCopy.artUrl = "";
+      }
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify(saveCopy))));
       document.getElementById("save-code-box").value = code;
       showToast("✨ 多行存檔碼已生成！");
     } else if (act === "copy-code") {
       const box = document.getElementById("save-code-box");
-      if (!box.value) box.value = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      if (!box.value) {
+        const saveCopy = Object.assign({}, state);
+        if (saveCopy.artUrl && saveCopy.artUrl.startsWith("data:image/png")) saveCopy.artUrl = "";
+        box.value = btoa(unescape(encodeURIComponent(JSON.stringify(saveCopy))));
+      }
       box.select();
       try {
         document.execCommand("copy");
@@ -2331,6 +2727,9 @@ const SCHEME_EVENTS = [
       try {
         const parsed = JSON.parse(decodeURIComponent(escape(atob(code))));
         state = Object.assign(state, parsed);
+        if (!state.artUrl) {
+          state.artUrl = buildHighDetailGufengIllustration(state.rankIdx, state.artStyle, state.artSeed);
+        }
         document.getElementById("modal-mask").classList.remove("show");
         document.getElementById("setup-screen").classList.add("hidden");
         document.getElementById("quiz-screen").classList.add("hidden");
