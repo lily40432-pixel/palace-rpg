@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#160c11" />
 <title>深宮浮生錄：鳳唳九霄 v4.6・驪山湯泉夜</title>
 <style>
   :root {
@@ -22,54 +25,46 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0; padding: 0;
-    background: radial-gradient(circle at top, #26121b 0%, var(--bg) 65%);
-    color: var(--text);
+    background: var(--bg); color: var(--text);
     font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", serif;
     line-height: 1.6;
-    min-height: 100vh;
   }
-  .wrap { max-width: 540px; margin: 0 auto; padding: 14px 12px 56px; }
+  .wrap { max-width: 540px; margin: 0 auto; padding: 12px 12px 48px; }
   .card {
     background: var(--panel); border: 1px solid var(--border);
-    border-radius: 16px; padding: 15px; margin-bottom: 12px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
   }
-  .title-main { font-size: 1.48rem; font-weight: 700; color: var(--gold); text-align: center; letter-spacing: 2px; margin: 6px 0 4px; text-shadow: 0 2px 10px rgba(228,190,122,0.25); }
-  .sub-main { font-size: 0.82rem; color: var(--muted); text-align: center; margin-bottom: 6px; letter-spacing: 1px; }
+  .title-main { font-size: 1.45rem; font-weight: 700; color: var(--gold); text-align: center; letter-spacing: 2px; margin: 4px 0; }
+  .sub-main { font-size: 0.82rem; color: var(--muted); text-align: center; margin-bottom: 6px; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .btn {
     background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
     border-radius: 10px; padding: 8px 12px; font-size: 0.86rem; cursor: pointer;
-    font-family: inherit; transition: all 0.16s ease;
+    font-family: inherit; transition: 0.15s;
   }
-  .btn:hover { border-color: var(--gold-dim); background: #381e2a; }
   .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
   .btn-primary {
     background: linear-gradient(135deg, var(--crimson), var(--crimson-hi));
     border-color: #d45b73; color: #fff; font-weight: 700; width: 100%; padding: 13px; font-size: 1rem;
-    box-shadow: 0 4px 15px rgba(143,34,56,0.45);
   }
-  .btn-primary:hover { background: linear-gradient(135deg, #a32640, #c73251); }
   .btn-gold { border-color: var(--gold-dim); color: var(--gold); }
-  .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 8px; }
-  .input-box, textarea {
+  .btn-sm { padding: 5px 9px; font-size: 0.78rem; border-radius: 8px; }
+  .input-box, textarea, select {
     width: 100%; background: #140a0e; color: var(--text);
     border: 1px solid var(--border); border-radius: 10px;
-    padding: 10px 12px; font-size: 0.92rem; font-family: inherit;
-    outline: none; transition: border-color 0.2s;
+    padding: 10px 12px; font-size: 0.9rem; font-family: inherit;
   }
-  .input-box:focus, textarea:focus { border-color: var(--gold); }
   .family-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  @media (max-width: 400px) { .family-grid { grid-template-columns: 1fr; } }
   .fam-item {
-    background: #1a0e14; border: 1px solid var(--border); border-radius: 12px;
-    padding: 10px; cursor: pointer; font-size: 0.82rem; transition: all 0.16s;
+    background: #1a0e14; border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px; cursor: pointer; font-size: 0.82rem; transition: 0.15s;
   }
-  .fam-item:hover { border-color: var(--gold-dim); }
-  .fam-item.active { border-color: var(--gold); background: #331b26; box-shadow: inset 0 0 0 1px rgba(228,190,122,0.3); }
+  .fam-item.active { border-color: var(--gold); background: #331b26; }
   .badge {
     display: inline-block; padding: 4px 10px; border-radius: 999px;
-    font-size: 0.77rem; border: 1px solid var(--border); background: #26141d;
+    font-size: 0.78rem; border: 1px solid var(--border); background: #26141d;
     margin: 2px 2px; word-break: break-word;
   }
   .badge-gold { border-color: var(--gold-dim); color: var(--gold); }
@@ -77,58 +72,51 @@
   .badge-ok { border-color: #3f8f66; color: #9ce8be; background: #152e22; }
   .portrait-frame {
     position: relative; width: 100%; border-radius: 14px; overflow: hidden;
-    border: 1px solid var(--gold-dim); background: #12080c; margin-top: 8px;
+    border: 1px solid var(--gold-dim); background: #12080c; margin-top: 6px;
   }
-  .portrait-img { width: 100%; height: 330px; object-fit: cover; object-position: top center; display: block; }
+  .portrait-img { width: 100%; height: 320px; object-fit: cover; object-position: top center; display: block; }
   .portrait-footer {
-    background: linear-gradient(to top, rgba(16,8,12,0.98), rgba(16,8,12,0.78));
+    background: linear-gradient(to top, rgba(16,8,12,0.96), rgba(16,8,12,0.75));
     padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
   }
   .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .action-card {
-    background: #1c0f15; border: 1px solid var(--border); border-radius: 12px;
+    background: #1c0f15; border: 1px solid var(--border); border-radius: 10px;
     padding: 10px; text-align: left; cursor: pointer; color: var(--text); font-family: inherit;
-    transition: all 0.16s;
   }
-  .action-card:hover { border-color: var(--gold); background: #29161f; }
-  .action-title { font-weight: 700; color: var(--gold); font-size: 0.88rem; margin-bottom: 3px; }
-  .action-desc { font-size: 0.76rem; color: var(--muted); line-height: 1.4; }
+  .action-card:hover { border-color: var(--gold-dim); }
+  .action-title { font-weight: 700; color: var(--gold); font-size: 0.88rem; margin-bottom: 2px; }
+  .action-desc { font-size: 0.76rem; color: var(--muted); }
   .choice-btn {
     width: 100%; text-align: left; background: #1e1017; border: 1px solid var(--border);
-    color: var(--text); border-radius: 12px; padding: 11px 13px; margin-bottom: 8px;
-    cursor: pointer; font-family: inherit; font-size: 0.9rem; line-height: 1.55;
-    transition: all 0.15s;
+    color: var(--text); border-radius: 10px; padding: 11px 12px; margin-bottom: 8px;
+    cursor: pointer; font-family: inherit; font-size: 0.9rem; line-height: 1.5;
   }
-  .choice-btn:hover { border-color: var(--gold); background: #2c1721; transform: translateX(2px); }
+  .choice-btn:hover { border-color: var(--gold); background: #2c1721; }
   .modal-mask {
-    position: fixed; inset: 0; background: rgba(8,4,6,0.86);
+    position: fixed; inset: 0; background: rgba(8,4,6,0.85);
     display: none; align-items: center; justify-content: center; padding: 14px; z-index: 999;
-    backdrop-filter: blur(3px);
   }
   .modal-mask.show { display: flex; }
   .modal-box {
     background: var(--panel); border: 1px solid var(--gold-dim);
     border-radius: 16px; width: 100%; max-width: 500px; max-height: 88vh;
-    overflow-y: auto; padding: 16px; box-shadow: 0 12px 36px rgba(0,0,0,0.65);
+    overflow-y: auto; padding: 16px;
   }
   .hidden { display: none !important; }
-  .story-text { font-size: 0.94rem; line-height: 1.78; white-space: pre-line; color: #f6ede4; }
-  .divider { height: 1px; background: var(--border); margin: 12px 0; }
-  .toast-banner {
-    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
-    background: #2c1620; border: 1px solid var(--gold); color: var(--gold);
-    padding: 8px 16px; border-radius: 999px; font-size: 0.84rem;
-    z-index: 1200; box-shadow: 0 6px 20px rgba(0,0,0,0.5);
-    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  .story-text { font-size: 0.94rem; line-height: 1.75; white-space: pre-line; color: #f6ede4; }
+  .divider { height: 1px; background: var(--border); margin: 10px 0; }
+  .toast-msg {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #2f1823; color: var(--gold); border: 1px solid var(--gold-dim);
+    padding: 9px 16px; border-radius: 999px; font-size: 0.84rem; z-index: 1200;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5); max-width: 90%; text-align: center;
   }
-  .toast-banner.show { opacity: 1; }
 </style>
 </head>
 <body>
-<div id="toast-banner" class="toast-banner"></div>
-
 <div class="wrap">
-  <!-- 開局設定畫面 -->
+  <!-- ================= 1. 開局設定畫面 ================= -->
   <div id="setup-screen">
     <div class="card" style="text-align:center;">
       <div class="badge badge-gold">v4.6・驪山湯泉夜</div>
@@ -136,14 +124,33 @@
       <div class="sub-main">四季大宴・行宮隨駕・茜紗帳底話君心</div>
     </div>
 
+    <!-- 最醒目 Gemini 免費 API Key 設定卡 -->
+    <div class="card" style="border-color: var(--gold-dim);">
+      <div class="row" style="margin-bottom:6px;">
+        <strong style="color:var(--gold);">🔑 靈犀AI引擎設定（選填 Gemini 免費 API Key）</strong>
+        <span class="badge badge-ok" id="setup-api-badge">未填寫（本地劇本模式）</span>
+      </div>
+      <div style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">
+        貼上一次即永久保存在你自己的瀏覽器本機（絕不上傳公開原始碼）；開啟後白日伴君、六宮博弈與五輪侍寢的自由對戲將結合當前位份、聖寵與記憶庫實時接話。
+      </div>
+      <div class="row">
+        <input id="setup-api-input" type="password" class="input-box" style="flex:1; min-width:180px;" placeholder="貼上 AIza... 開頭的免費 Gemini API Key" />
+        <button class="btn btn-gold" data-act="save-setup-key">💾 保存</button>
+        <button class="btn" data-act="test-setup-key">⚡ 測試連線</button>
+      </div>
+      <div id="setup-api-msg" style="font-size:0.78rem; color:var(--gold); margin-top:6px;"></div>
+    </div>
+
+    <!-- 朝代格局卡片 -->
     <div class="card">
       <div class="row" style="margin-bottom:8px;">
         <strong style="color:var(--gold);">📜 本局朝代與三大派系格局</strong>
         <button class="btn btn-sm btn-gold" data-act="reroll-world">🎲 重鑄朝局</button>
       </div>
-      <div id="world-preview" style="font-size:0.86rem; background:#170c11; padding:11px; border-radius:12px; border:1px solid var(--border); line-height:1.7;">正在鑄造本局朝代格局……</div>
+      <div id="world-preview" style="font-size:0.86rem; background:#170c11; padding:10px; border-radius:10px; border:1px solid var(--border);">正在載入本局朝代格局……</div>
     </div>
 
+    <!-- 芳名、畫風與八大家世 -->
     <div class="card">
       <div class="row" style="margin-bottom:6px;">
         <strong style="color:var(--gold);">✦ 秀女芳名</strong>
@@ -151,20 +158,46 @@
       </div>
       <input id="player-name" class="input-box" maxlength="6" placeholder="請輸入閨名（2~6字）" />
 
-      <div class="row" style="margin-top:14px; margin-bottom:4px;">
-        <strong style="color:var(--gold);">✦ 八大出身家世</strong>
+      <div class="row" style="margin-top:12px; margin-bottom:6px;">
+        <strong style="color:var(--gold);">✦ 丹青立繪畫風</strong>
+      </div>
+      <select id="art-style-select">
+        <option value="gongbi">宮廷工筆重彩（華貴金紅・古典端莊）</option>
+        <option value="ink">江南水墨寫意（清雅溫婉・煙雨詩意）</option>
+        <option value="cg">唯美古風厚塗（光影細膩・言情質感）</option>
+      </select>
+
+      <div class="row" style="margin-top:12px; margin-bottom:4px;">
+        <strong style="color:var(--gold);">✦ 出身家世（八大門第）</strong>
         <button class="btn btn-sm" data-act="rand-family">🎲 隨機家世</button>
       </div>
       <div id="family-grid" class="family-grid"></div>
     </div>
 
     <button class="btn btn-primary" data-act="start-quiz">🕯️ 入宮前夜・燭下問心（定心性啟程）</button>
-    <div style="text-align:center; margin-top:10px;">
+    <div style="text-align:center; margin-top:8px;">
       <button class="btn btn-sm" data-act="open-save">💾 讀取舊存檔／貼上存檔碼</button>
     </div>
   </div>
 
-  <!-- 遊戲主畫面 -->
+  <!-- ================= 2. 入宮前夜・燭下問心測驗畫面 ================= -->
+  <div id="quiz-screen" class="hidden">
+    <div class="card" style="border-color: var(--gold-dim);">
+      <div class="row" style="margin-bottom:6px;">
+        <strong style="color:var(--gold); font-size:1rem;">🕯️ 入宮前夜・燭下問心</strong>
+        <span class="badge badge-gold" id="quiz-step-badge">第 1 / 3 問</span>
+      </div>
+      <div style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">
+        宮門深似海，一念定終身。三道燭下問心將決定你入宮時的初始心性稱號與底牌加成。
+      </div>
+      <div class="divider"></div>
+      <div id="quiz-body" class="story-text"></div>
+      <div class="divider"></div>
+      <div id="quiz-choices"></div>
+    </div>
+  </div>
+
+  <!-- ================= 3. 主遊戲畫面 ================= -->
   <div id="game-screen" class="hidden">
     <div class="card" style="padding:10px 12px;">
       <div class="row">
@@ -173,16 +206,21 @@
         <span class="badge badge-gold" id="hud-rank">正七品・常在</span>
       </div>
       <div class="row" style="margin-top:8px;">
-        <strong id="hud-name" style="font-size:0.98rem; color:var(--gold);">沈清禾</strong>
-        <div class="row" style="gap:5px;">
+        <div>
+          <strong id="hud-name" style="font-size:0.95rem;">沈清禾</strong>
+          <span class="badge badge-gold" id="hud-persona" style="font-size:0.72rem;">玲瓏剔透</span>
+        </div>
+        <div class="row" style="gap:4px;">
           <button class="btn btn-sm" data-act="open-stats">📊 鳳儀</button>
           <button class="btn btn-sm" data-act="open-log">📜 實錄</button>
           <button class="btn btn-sm" data-act="open-factions">👥 派系</button>
+          <button class="btn btn-sm btn-gold" data-act="open-api">🔑 API</button>
           <button class="btn btn-sm btn-gold" data-act="open-save">💾 存檔</button>
         </div>
       </div>
     </div>
 
+    <!-- 動態立繪與核心狀態徽章 -->
     <div class="card" style="padding:10px 12px;">
       <div id="status-badges"></div>
       <div class="portrait-frame">
@@ -190,22 +228,23 @@
         <div class="portrait-footer">
           <div>
             <div id="portrait-title" style="font-weight:700; color:var(--gold); font-size:0.92rem;">沈清禾・常在</div>
-            <div id="portrait-pulse" style="font-size:0.78rem; color:var(--muted);">脈象平和（體質 100/100）</div>
+            <div id="portrait-pulse" style="font-size:0.78rem; color:var(--muted);">脈象平穩，尚未承恩</div>
           </div>
           <button class="btn btn-sm btn-gold" data-act="reroll-art" id="btn-reroll-art">🎨 重繪 (3/3)</button>
         </div>
       </div>
     </div>
 
+    <!-- 風聞與行動點 -->
     <div class="card" id="rumor-card">
       <div class="row">
         <strong style="color:var(--gold); font-size:0.88rem;">🕯️ 本旬前朝後宮風聞</strong>
-        <span style="font-size:0.78rem; color:var(--gold);" id="ap-display">本旬尚可籌謀 2 次</span>
+        <span style="font-size:0.76rem; color:var(--muted);" id="ap-display">本旬尚可籌謀 2 次</span>
       </div>
       <div id="rumor-text" style="font-size:0.84rem; margin-top:6px; color:#eadbd0;"></div>
     </div>
 
-    <!-- 自由行動階段 -->
+    <!-- 自由籌謀階段 -->
     <div id="free-action-stage">
       <div class="card">
         <div class="row" style="margin-bottom:8px;">
@@ -230,8 +269,8 @@
             <div class="action-desc">觸動軟肋，探問帝王真心</div>
           </button>
         </div>
-        <div style="margin-top:8px; padding:8px 10px; border-radius:10px; background:#1c0e15; border:1px dashed var(--border); font-size:0.79rem; color:var(--muted);">
-          ♨️ 每年夏季中旬・驪山行宮聖意欽點（依聖寵決定隨駕或留守京宮）
+        <div style="margin-top:8px; padding:8px 10px; border-radius:10px; background:#1c0e15; border:1px dashed var(--border); font-size:0.8rem;" id="summer-palace-bar">
+          ♨️ 每年夏季中旬・驪山行宮聖意欽點（依聖寵決定隨駕或留守）
         </div>
       </div>
 
@@ -247,10 +286,10 @@
           </button>
           <button class="action-card" data-act="daily" data-type="scheme">
             <div class="action-title">🗡️ 六宮暗湧・派系博弈</div>
-            <div class="action-desc">搜集密證把柄，周旋三大陣營</div>
+            <div class="action-desc">搜集密證或御前呈證發難</div>
           </button>
           <button class="action-card" data-act="daily" data-type="nurture">
-            <div class="action-title" id="btn-nurture-title">🥣 養神調理・固本培元</div>
+            <div class="action-title" id="btn-nurture-title">🥣 安胎養神・調理身子</div>
             <div class="action-desc" id="btn-nurture-desc">固本培元，防範暗算</div>
           </button>
           <button class="action-card" data-act="daily" data-type="dowager">
@@ -261,10 +300,10 @@
       </div>
     </div>
 
-    <!-- 劇情與侍寢階段 -->
+    <!-- 劇情與侍寢互動階段 -->
     <div id="story-stage" class="hidden">
       <div class="card">
-        <div class="row" style="margin-bottom:8px;">
+        <div class="row" style="margin-bottom:6px;">
           <strong id="story-title" style="color:var(--gold); font-size:1rem;">事件標題</strong>
           <span class="badge badge-gold" id="story-tag">第一幕</span>
         </div>
@@ -274,15 +313,16 @@
         <div id="free-talk-box" style="margin-top:8px;">
           <div class="row">
             <input id="free-talk-input" class="input-box" style="flex:1;" placeholder="自由開口對戲（輸入神態、動作或言語，緊扣上下文接話）" />
-            <button class="btn btn-gold" data-act="send-freetalk">開口</button>
+            <button class="btn btn-gold" id="btn-send-freetalk" data-act="send-freetalk">開口</button>
           </div>
+          <div style="font-size:0.74rem; color:var(--muted); margin-top:4px;" id="freetalk-engine-hint">當前對話引擎：本地情境感應</div>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- 彈窗系統 -->
+<!-- 通用彈窗 -->
 <div id="modal-mask" class="modal-mask">
   <div class="modal-box">
     <div class="row" style="margin-bottom:10px;">
@@ -294,6 +334,7 @@
 </div>
 
 <script>
+// ================= 基礎靜態設定資料庫 =================
 const RANKS = [
   { name: "從八品・官女子", favor: 0, mainSeat: false },
   { name: "正八品・答應", favor: 12, mainSeat: false },
@@ -319,16 +360,11 @@ const FAMILIES = [
 const DYNASTIES = ["大周", "大梁", "大靖", "大盛", "大啟", "大燕", "大楚", "大虞", "大雍", "大寧", "大乾", "大熙"];
 const REIGNS = ["景明", "昭寧", "承平", "永熙", "天順", "嘉祐", "宣和", "元豐", "紹興", "乾元", "開泰", "太和", "長慶", "建安", "貞元", "弘治"];
 const EMPERORS = [
-  "蕭景琰（深沉內斂・重前朝制衡）",
-  "趙珩（英武果決・性情深不可測）",
-  "周承乾（溫潤多疑・最重祖宗規矩）",
-  "裴元澈（冷峻孤傲・獨愛赤誠真心）"
+  { title: "蕭景琰（深沉內斂・重制衡）", hidden: "暗慕才情・最厭外戚干政" },
+  { title: "趙珩（英武果決・性情難測）", hidden: "護短偏執・偏愛率真膽識" },
+  { title: "周承乾（溫潤多疑・重規矩）", hidden: "念舊重情・細察言行分寸" }
 ];
-const QUEENS = [
-  "孝端皇后・沈氏（端莊嚴苛・掌鳳印）",
-  "元貞皇后・柳氏（笑裡藏刀・善權謀）",
-  "昭仁皇后・顧氏（外戚撐腰・氣勢盛）"
-];
+const QUEENS = ["孝端皇后・沈氏（端莊嚴苛）", "元貞皇后・柳氏（笑裡藏刀）", "昭仁皇后・顧氏（外戚撐腰）"];
 const CONCUBINES = [
   { name: "華貴妃・年世蘭", faction: "外戚權臣派", favor: 78 },
   { name: "淑妃・蘇靜婉", faction: "中宮正統派", favor: 64 },
@@ -338,6 +374,34 @@ const CONCUBINES = [
 const FIRST_NAMES = ["沈清禾", "楚雲舒", "溫知夏", "顧明月", "謝婉寧", "林疏影", "蘇瑾瑜", "葉凝霜"];
 const SEASONS = ["春", "夏", "秋", "冬"];
 const TENS = ["上旬", "中旬", "下旬"];
+
+// 入宮前夜・燭下問心三道心性測驗題庫
+const QUIZ_QUESTIONS = [
+  {
+    q: "入宮前夜，家中長輩在燭下最後叮囑你一句話。你心中最暗自認同的是哪一條安身之道？",
+    opts: [
+      { text: "「木秀於林風必摧之，初入宮闈當收斂鋒芒、靜觀其變。」", tag: "溫婉守拙", poise: 5, favor: 0 },
+      { text: "「帝王心術最重制衡，唯有看透人心所向，方能步步為營。」", tag: "玲瓏剔透", talent: 4, evidence: 1 },
+      { text: "「寧折不彎自有風骨，君王見慣了逢迎，反倒會記住一點真性情。」", tag: "清高風骨", favor: 4, talent: 2 }
+    ]
+  },
+  {
+    q: "若他日你在御花園偶遇聖上，恰逢另一位高位妃嬪也在不遠處賞花，你會如何自處？",
+    opts: [
+      { text: "依足宮規向高位妃嬪與聖上請安後便識趣退下，絕不搶風頭", tag: "端方知禮", poise: 5, faction: "中宮正統派" },
+      { text: "在請安時不經意露出一手精妙詩詞或技藝，讓聖上主動開口留人", tag: "暗藏機鋒", talent: 5, favor: 3 },
+      { text: "只微笑旁觀兩人互動，暗中記下那位妃嬪的言行破綻", tag: "冷眼旁觀", evidence: 1, poise: 2 }
+    ]
+  },
+  {
+    q: "行囊裡最後只能多帶一件貼身舊物入宮，你將哪一樣收進了妝奩最底層？",
+    opts: [
+      { text: "一本親手批註的《資治通鑑》與前朝史論手札", tag: "胸懷丘壑", talent: 6 },
+      { text: "一支祖傳純銀試毒簪與一瓶特製安神避穢香丸", tag: "未雨綢繆", constitution: 5, evidence: 1 },
+      { text: "一錠沉甸甸的赤金與幾張江南錢莊銀票", tag: "財帛開路", silver: 80 }
+    ]
+  }
+];
 
 const LIFE_EVENTS = [
   {
@@ -409,23 +473,17 @@ const SCHEME_EVENTS = [
   }
 ];
 
+// ================= 主遊戲引擎閉包 =================
 (function(){
   const STORAGE_KEY = "palace_rpg_v461_auto";
   const MANUAL_KEY  = "palace_rpg_v461_manual";
-  let toastTimer = null;
-
-  function showToast(msg) {
-    const el = document.getElementById("toast-banner");
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
-  }
+  const API_KEY_STORAGE = "palace_rpg_gemini_key";
 
   let state = {
-    world: { dynasty: "大靖", reign: "景明", emperor: EMPERORS[0], queen: QUEENS[0] },
+    world: { dynasty: "大靖", reign: "景明", emperor: EMPERORS[0].title, emperorHidden: EMPERORS[0].hidden, queen: QUEENS[0] },
     name: "沈清禾",
+    persona: "玲瓏剔透",
+    artStyle: "gongbi",
     familyId: "scholar",
     rankIdx: 2,
     year: 1,
@@ -443,60 +501,81 @@ const SCHEME_EVENTS = [
     factions: { "中宮正統派": 0, "外戚權臣派": -5, "清流舊人派": 10 },
     milestonesDone: { m30: false, m60: false, m85: false },
     rerollLeft: 3,
-    artSeed: 0,
+    artSeed: 1,
     artUrl: "",
     logs: [],
+    memories: [],
     isIntimateLocked: false,
     deferredQueue: [],
     session: null
   };
 
-  function getFallbackArt(rankIdx, seedOffset = 0) {
-    const palettes = [
-      { bg: "#6c364c", robe: "#8f2238", trim: "#e4be7a", hair: "#1c0f14" },
-      { bg: "#7d2941", robe: "#9e243d", trim: "#f0cc86", hair: "#180c11" },
-      { bg: "#8c2d48", robe: "#b52d49", trim: "#f5d799", hair: "#211017" },
-      { bg: "#75223b", robe: "#8a1c36", trim: "#ffd88a", hair: "#170a0f" },
-      { bg: "#5e1830", robe: "#78142e", trim: "#ffe09e", hair: "#14080d" },
-      { bg: "#4a1126", robe: "#660e26", trim: "#ffe7b3", hair: "#12060a" }
-    ];
-    const p = palettes[(rankIdx + seedOffset) % palettes.length];
-    const crownLevel = Math.min(rankIdx, 7);
-    let hairpins = `<circle cx="260" cy="64" r="9" fill="${p.trim}"/>`;
-    if (crownLevel >= 2) {
-      hairpins += `<path d="M215 76 L195 62 M305 76 L325 62" stroke="${p.trim}" stroke-width="3.5" stroke-linecap="round"/>`;
-    }
-    if (crownLevel >= 4) {
-      hairpins += `<path d="M225 60 Q260 36 295 60" stroke="${p.trim}" stroke-width="5" fill="none"/>
-                   <circle cx="235" cy="54" r="5" fill="#ff9ebb"/><circle cx="285" cy="54" r="5" fill="#ff9ebb"/>`;
-    }
-    if (crownLevel >= 6) {
-      hairpins += `<path d="M205 68 Q260 22 315 68" stroke="${p.trim}" stroke-width="6" fill="none"/>
-                   <circle cx="260" cy="40" r="8" fill="#ff4d6d" stroke="${p.trim}" stroke-width="2"/>`;
-    }
+  function showToast(msg) {
+    const old = document.querySelector(".toast-msg");
+    if (old) old.remove();
+    const div = document.createElement("div");
+    div.className = "toast-msg";
+    div.textContent = msg;
+    document.body.appendChild(div);
+    setTimeout(() => { if (div.parentNode) div.remove(); }, 2800);
+  }
 
+  function getSavedApiKey() {
+    try { return (localStorage.getItem(API_KEY_STORAGE) || "").trim(); } catch (e) { return ""; }
+  }
+
+  function setSavedApiKey(val) {
+    try {
+      if (val) localStorage.setItem(API_KEY_STORAGE, val.trim());
+      else localStorage.removeItem(API_KEY_STORAGE);
+    } catch (e) {}
+    syncApiBadges();
+  }
+
+  function syncApiBadges() {
+    const k = getSavedApiKey();
+    const setupBadge = document.getElementById("setup-api-badge");
+    const setupInput = document.getElementById("setup-api-input");
+    const hint = document.getElementById("freetalk-engine-hint");
+    if (setupBadge) {
+      setupBadge.textContent = k ? `已啟用 Gemini AI（...${k.slice(-4)}）` : "未填寫（本地劇本模式）";
+      setupBadge.className = k ? "badge badge-gold" : "badge badge-ok";
+    }
+    if (setupInput && k && !setupInput.value) setupInput.value = k;
+    if (hint) {
+      hint.textContent = k
+        ? `當前對話引擎：✨ 靈犀 Gemini AI 實時接話（已記憶本局 ${state.memories.length} 條經歷）`
+        : "當前對話引擎：🌿 本地情境感應（點擊頂部「🔑 API」可隨時啟用 Gemini AI）";
+    }
+  }
+
+  function getFallbackArt(rankIdx, style, seed) {
+    const palettes = {
+      gongbi: ["#8f2238", "#a8324a", "#b84a39", "#7d1d3f"],
+      ink:    ["#2f4858", "#33658a", "#4a5759", "#3d405b"],
+      cg:     ["#5e2b50", "#7b2cbf", "#6d214f", "#4a1942"]
+    };
+    const arr = palettes[style] || palettes.gongbi;
+    const bg = arr[(rankIdx + (seed || 0)) % arr.length];
+    const crown = rankIdx >= 4
+      ? `<polygon points="235,68 260,42 285,68" fill="#e4be7a"/><circle cx="260" cy="40" r="6" fill="#ff6b6b"/>`
+      : `<circle cx="260" cy="66" r="9" fill="#e4be7a"/>`;
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="360" viewBox="0 0 520 360">
       <defs>
-        <radialGradient id="g" cx="50%" cy="35%" r="68%">
+        <radialGradient id="g" cx="50%" cy="35%" r="65%">
           <stop offset="0%" stop-color="#f7d9a8" stop-opacity="0.38"/>
-          <stop offset="100%" stop-color="${p.bg}" stop-opacity="1"/>
+          <stop offset="100%" stop-color="${bg}" stop-opacity="1"/>
         </radialGradient>
       </defs>
       <rect width="520" height="360" fill="url(#g)"/>
-      <circle cx="260" cy="142" r="115" fill="none" stroke="${p.trim}" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="6 6"/>
-      <path d="M172 135 Q168 210 192 250 L328 250 Q352 210 348 135 Z" fill="${p.hair}"/>
-      <ellipse cx="260" cy="138" rx="68" ry="76" fill="#f7e2d2" stroke="${p.trim}" stroke-width="2.5"/>
-      <path d="M188 124 Q260 46 332 124 Q326 76 260 72 Q194 76 188 124 Z" fill="${p.hair}"/>
-      ${hairpins}
-      <path d="M222 122 Q236 116 248 122" stroke="#2b171d" stroke-width="2.5" fill="none"/>
-      <path d="M272 122 Q284 116 298 122" stroke="#2b171d" stroke-width="2.5" fill="none"/>
-      <circle cx="236" cy="133" r="4.5" fill="#2b171d"/>
-      <circle cx="284" cy="133" r="4.5" fill="#2b171d"/>
-      <circle cx="260" cy="108" r="3.2" fill="#d9385a"/>
-      <path d="M249 162 Q260 171 271 162" stroke="#c93250" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-      <path d="M142 360 Q176 232 260 232 Q344 232 378 360 Z" fill="${p.robe}" stroke="${p.trim}" stroke-width="3"/>
-      <path d="M222 234 L260 288 L298 234" fill="none" stroke="${p.trim}" stroke-width="3.5"/>
-      <text x="260" y="336" fill="#f5ebe0" font-size="14" text-anchor="middle" font-family="serif" letter-spacing="2">【${state.name}・${RANKS[state.rankIdx].name}】</text>
+      <circle cx="260" cy="135" r="78" fill="#f7e2d2" stroke="#e4be7a" stroke-width="3"/>
+      <path d="M180 120 Q260 35 340 120 Q335 70 260 65 Q185 70 180 120 Z" fill="#1e1116"/>
+      ${crown}
+      <circle cx="236" cy="130" r="5" fill="#2b171d"/>
+      <circle cx="284" cy="130" r="5" fill="#2b171d"/>
+      <path d="M250 156 Q260 165 270 156" stroke="#b52d49" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M155 360 Q185 235 260 235 Q335 235 365 360 Z" fill="${bg}" stroke="#e4be7a" stroke-width="3"/>
+      <text x="260" y="332" fill="#f5ebe0" font-size="14" text-anchor="middle" font-family="serif">【${state.name}・${RANKS[state.rankIdx].name}】</text>
     </svg>`;
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
@@ -505,6 +584,8 @@ const SCHEME_EVENTS = [
     const stamp = `${state.world.dynasty || "大靖"}${state.world.reign}${state.year}年・${SEASONS[state.seasonIdx]}${TENS[state.tenIdx]}`;
     state.logs.unshift(`【${stamp}】${txt}`);
     if (state.logs.length > 60) state.logs.pop();
+    state.memories.unshift(`${stamp}：${txt}`);
+    if (state.memories.length > 15) state.memories.pop();
   }
 
   function autoSave() {
@@ -512,10 +593,12 @@ const SCHEME_EVENTS = [
   }
 
   function generateNewWorld() {
+    const emp = EMPERORS[Math.floor(Math.random() * EMPERORS.length)];
     state.world = {
       dynasty: DYNASTIES[Math.floor(Math.random() * DYNASTIES.length)],
       reign: REIGNS[Math.floor(Math.random() * REIGNS.length)],
-      emperor: EMPERORS[Math.floor(Math.random() * EMPERORS.length)],
+      emperor: emp.title,
+      emperorHidden: emp.hidden,
       queen: QUEENS[Math.floor(Math.random() * QUEENS.length)]
     };
     renderWorldPreview();
@@ -544,21 +627,78 @@ const SCHEME_EVENTS = [
     `).join("");
   }
 
+  // 入宮前夜・燭下問心三道測驗流程
+  let quizStep = 0;
+  function startCandleQuiz() {
+    const rawName = (document.getElementById("player-name").value || "").trim();
+    if (rawName) state.name = rawName;
+    state.artStyle = document.getElementById("art-style-select").value || "gongbi";
+
+    const fam = FAMILIES.find(f => f.id === state.familyId) || FAMILIES[0];
+    state.rankIdx = fam.rankIdx;
+    state.silver = fam.silver;
+    state.talent = fam.talent;
+    state.poise = fam.poise;
+    state.constitution = 100;
+    state.evidenceCount = fam.id === "neiwufu" ? 3 : 1;
+    if (state.factions[fam.faction] !== undefined) state.factions[fam.faction] += 12;
+
+    quizStep = 0;
+    document.getElementById("setup-screen").classList.add("hidden");
+    document.getElementById("quiz-screen").classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    renderQuizStep();
+  }
+
+  function renderQuizStep() {
+    if (quizStep >= QUIZ_QUESTIONS.length) {
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("game-screen").classList.remove("hidden");
+      const fam = FAMILIES.find(f => f.id === state.familyId) || FAMILIES[0];
+      state.artUrl = getFallbackArt(state.rankIdx, state.artStyle, state.artSeed);
+      addLog(`燭下問心定下【${state.persona}】心性，以【${fam.name}】出身入宮，初封【${RANKS[state.rankIdx].name}】。`);
+      refreshHUD();
+      return;
+    }
+    const qObj = QUIZ_QUESTIONS[quizStep];
+    document.getElementById("quiz-step-badge").textContent = `第 ${quizStep + 1} / ${QUIZ_QUESTIONS.length} 問`;
+    document.getElementById("quiz-body").textContent = qObj.q;
+    const box = document.getElementById("quiz-choices");
+    box.innerHTML = "";
+    qObj.opts.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.textContent = `◆ ${opt.text}`;
+      btn.onclick = () => {
+        state.persona = opt.tag;
+        if (opt.poise) state.poise += opt.poise;
+        if (opt.talent) state.talent += opt.talent;
+        if (opt.favor) state.favor += opt.favor;
+        if (opt.silver) state.silver += opt.silver;
+        if (opt.evidence) state.evidenceCount += opt.evidence;
+        if (opt.faction && state.factions[opt.faction] !== undefined) state.factions[opt.faction] += 6;
+        quizStep++;
+        renderQuizStep();
+      };
+      box.appendChild(btn);
+    });
+  }
+
   function checkPromotion() {
     let promoted = false;
     while (state.rankIdx < RANKS.length - 1 && state.favor >= RANKS[state.rankIdx + 1].favor) {
       state.rankIdx++;
       promoted = true;
       addLog(`聖恩浩蕩，晉封為【${RANKS[state.rankIdx].name}】！`);
-      showToast(`🎊 聖恩浩蕩！晉封為【${RANKS[state.rankIdx].name}】`);
     }
     if (promoted) {
-      state.artUrl = getFallbackArt(state.rankIdx, state.artSeed);
+      state.artUrl = getFallbackArt(state.rankIdx, state.artStyle, state.artSeed);
     }
   }
 
   function refreshHUD() {
     checkPromotion();
+    syncApiBadges();
     const rankObj = RANKS[state.rankIdx];
     const seasonStr = SEASONS[state.seasonIdx];
     const tenStr = TENS[state.tenIdx];
@@ -566,6 +706,7 @@ const SCHEME_EVENTS = [
     document.getElementById("hud-palace").textContent = rankObj.mainSeat ? "永壽宮・正殿（一宮主位）" : "儲秀宮・偏殿";
     document.getElementById("hud-rank").textContent = rankObj.name;
     document.getElementById("hud-name").textContent = state.name;
+    document.getElementById("hud-persona").textContent = state.persona || "玲瓏剔透";
     document.getElementById("ap-display").textContent = `本旬尚可籌謀 ${state.ap} 次`;
 
     let calendarHint = "";
@@ -574,7 +715,7 @@ const SCHEME_EVENTS = [
     else if (tenStr === "下旬") calendarHint = `🏮 本旬大典：【${seasonStr === "春" ? "上巳百花宴" : seasonStr === "夏" ? "端午龍舟宴" : seasonStr === "秋" ? "中秋賞月宴" : "除夕合宮家宴"}】`;
     else calendarHint = "📅 曆法平穩，可從容佈局";
 
-    let favorStage = state.favor >= 85 ? `專房之寵・生死相許（聖寵 ${state.favor}｜全里程碑已達）`
+    let favorStage = state.favor >= 85 ? "專房之寵・生死相許（全里程碑已達）"
       : state.favor >= 60 ? `情根深種・偏愛護短（聖寵 ${state.favor}｜達 85 自動觸發里程碑）`
       : state.favor >= 30 ? `初動芳心・私下偏愛（聖寵 ${state.favor}｜達 60 自動觸發里程碑）`
       : `初入聖眼・尚需留心（聖寵 ${state.favor}｜達 30 自動觸發里程碑）`;
@@ -602,7 +743,7 @@ const SCHEME_EVENTS = [
       <div class="badge">🗝️ 手握密證把柄：${state.evidenceCount} 件</div>
     `;
 
-    document.getElementById("portrait-img").src = state.artUrl || getFallbackArt(state.rankIdx, state.artSeed);
+    document.getElementById("portrait-img").src = state.artUrl || getFallbackArt(state.rankIdx, state.artStyle, state.artSeed);
     document.getElementById("portrait-title").textContent = `${state.name}・${rankObj.name.split("・")[1]}`;
     const pulseEl = document.getElementById("portrait-pulse");
     if (state.pregnantMonth > 0) {
@@ -650,6 +791,7 @@ const SCHEME_EVENTS = [
       box.appendChild(btn);
     });
     document.getElementById("free-talk-box").classList.toggle("hidden", !allowFreeTalk);
+    syncApiBadges();
   }
 
   function closeStoryStageToFree() {
@@ -810,47 +952,68 @@ const SCHEME_EVENTS = [
     if (type === "scheme") {
       const ev = SCHEME_EVENTS[Math.floor(Math.random() * SCHEME_EVENTS.length)];
       state.session = { type: "scheme", title: ev.title };
+      const allChoices = ev.choices.map(ch => ({
+        text: ch.text,
+        onSelect: () => {
+          let resText = "";
+          if (ch.mode === "drink_poison") {
+            state.constitution = Math.max(15, state.constitution - 40);
+            state.factions["中宮正統派"] += 6;
+            addLog(`⚠️ 誤飲鳳儀宮賜下的寒涼安神湯，寒毒入腑，子嗣體質根基驟降至 ${state.constitution}/100！`);
+            resText = `你強忍寒意將湯藥一飲而盡，掌事姑姑這才滿意笑著離去。\n\n當夜你便覺小腹隱隱發冷、脈象沉細——這碗湯果然暗藏寒麝與紅花，已實時損耗你的【子嗣體質根基】至 ${state.constitution}/100（日後受孕機率大幅衰減，需儘快請太醫調理）！`;
+          } else if (ch.mode === "evidence") {
+            state.evidenceCount++;
+            state.factions["中宮正統派"] -= 4;
+            addLog(`暗中留存關鍵密證把柄（當前持有 ${state.evidenceCount} 件）。`);
+            resText = `你不動聲色將關鍵物證封存進暗格（當前手握密證把柄：${state.evidenceCount} 件），日後若在御前發難，足以一擊制敵。`;
+          } else if (ch.mode === "bribe") {
+            if (state.silver >= 30) {
+              state.silver -= 30;
+              state.evidenceCount++;
+              addLog("花費 30 兩銀子買通眼線，套出一件關鍵把柄。");
+              resText = "銀兩開路果然奏效，你順利套出對方暗中往來的證據，密證把柄 +1。";
+            } else {
+              resText = "囊中銀兩不足 30 兩，只得作罷，僅暗自記下此事留作日後防備。";
+            }
+          } else {
+            state.poise += 3;
+            addLog(`面對【${ev.title}】明哲保身，全身而退。`);
+            resText = "你應對得體、滴水不漏，既未落人口實，也保住了自身安穩。";
+          }
+          openStoryStage({
+            title: `${ev.title}・局勢落定`,
+            tag: "博弈結算",
+            body: resText,
+            choices: [{ text: "謹慎收尾，回宮", onSelect: () => finishActionAndCheckTurn() }],
+            allowFreeTalk: false
+          });
+        }
+      }));
+
+      if (state.evidenceCount > 0) {
+        allChoices.push({
+          text: `【御前呈證・發難反擊】（消耗 1 件密證把柄，現有 ${state.evidenceCount} 件）`,
+          onSelect: () => {
+            state.evidenceCount--;
+            state.favor += 8;
+            state.factions["外戚權臣派"] -= 8;
+            addLog("於御前呈上關鍵密證把柄，聖上龍顏大怒徹查六宮，聖寵 +8！");
+            openStoryStage({
+              title: "養心殿・御前呈證大獲全勝！",
+              tag: "密證反殺",
+              body: "你捧著封存多日的鐵證跪呈御前，人證物證俱在，敵對派系百口莫辯！聖上龍顏震怒，當即下旨申飭涉事宮人，並對你的機敏沉穩讚賞有加（聖寵 +8）。",
+              choices: [{ text: "謝主隆恩，從容退下", onSelect: () => finishActionAndCheckTurn() }],
+              allowFreeTalk: false
+            });
+          }
+        });
+      }
+
       openStoryStage({
         title: ev.title,
         tag: "六宮暗湧・派系博弈",
         body: ev.body,
-        choices: ev.choices.map(ch => ({
-          text: ch.text,
-          onSelect: () => {
-            let resText = "";
-            if (ch.mode === "drink_poison") {
-              state.constitution = Math.max(15, state.constitution - 40);
-              state.factions["中宮正統派"] += 6;
-              addLog(`⚠️ 誤飲鳳儀宮賜下的寒涼安神湯，寒毒入腑，子嗣體質根基驟降至 ${state.constitution}/100！`);
-              resText = `你強忍寒意將湯藥一飲而盡，掌事姑姑這才滿意笑著離去。\n\n當夜你便覺小腹隱隱發冷、脈象沉細——這碗湯果然暗藏寒麝與紅花，已實時損耗你的【子嗣體質根基】至 ${state.constitution}/100（日後受孕機率大幅衰減，需儘快請太醫調理）！`;
-            } else if (ch.mode === "evidence") {
-              state.evidenceCount++;
-              state.factions["中宮正統派"] -= 4;
-              addLog(`暗中留存關鍵密證把柄（當前持有 ${state.evidenceCount} 件）。`);
-              resText = `你不動聲色將關鍵物證封存進暗格（當前手握密證把柄：${state.evidenceCount} 件），日後若在御前發難，足以一擊制敵。`;
-            } else if (ch.mode === "bribe") {
-              if (state.silver >= 30) {
-                state.silver -= 30;
-                state.evidenceCount++;
-                addLog("花費 30 兩銀子買通眼線，套出一件關鍵把柄。");
-                resText = "銀兩開路果然奏效，你順利套出對方暗中往來的證據，密證把柄 +1。";
-              } else {
-                resText = "囊中銀兩不足 30 兩，只得作罷，僅暗自記下此事留作日後防備。";
-              }
-            } else {
-              state.poise += 3;
-              addLog(`面對【${ev.title}】明哲保身，全身而退。`);
-              resText = "你應對得體、滴水不漏，既未落人口實，也保住了自身安穩。";
-            }
-            openStoryStage({
-              title: `${ev.title}・局勢落定`,
-              tag: "博弈結算",
-              body: resText,
-              choices: [{ text: "謹慎收尾，回宮", onSelect: () => finishActionAndCheckTurn() }],
-              allowFreeTalk: false
-            });
-          }
-        })),
+        choices: allChoices,
         allowFreeTalk: true
       });
       return;
@@ -870,8 +1033,9 @@ const SCHEME_EVENTS = [
         }
       } else if (state.pregnantMonth > 0) {
         state.poise += 3;
+        state.constitution = Math.min(100, state.constitution + 5);
         addLog(`靜心安胎養神（當前懷孕第 ${state.pregnantMonth} 月）。`);
-        bodyText = `你閉門謝客，嚴查飲食熏香，太醫請脈直言龍胎穩固（當前懷孕第 ${state.pregnantMonth} 月）。`;
+        bodyText = `你閉門謝客，嚴查飲食熏香，太醫請脈直言龍胎穩固（當前懷孕第 ${state.pregnantMonth} 月，體質根基 ${state.constitution}/100）。`;
       } else {
         state.talent += 3;
         state.poise += 3;
@@ -902,22 +1066,70 @@ const SCHEME_EVENTS = [
     }
   }
 
-  function handleFreeTalk() {
+  function localFallbackReply(txt) {
+    if (/茶|湯|酒|羹/.test(txt)) {
+      return `他目光落在你手中的盞沿上，唇角微勾，接過淺啜一口：「你這雙手調出來的滋味，倒是比御膳房還合朕心意。」`;
+    } else if (/笑|羞|低頭|垂眸|紅/.test(txt)) {
+      return `見你這般神態，他眼底暗色一沉，伸指輕輕挑起你下頷：「在朕面前，何必還作這副小女兒家的拘謹模樣？」`;
+    } else if (/冷|退|規矩|不敢|臣妾|妾身/.test(txt)) {
+      return `聽你把話說得如此滴水不漏，他眉梢微挑，低笑一聲：「好一張伶俐的嘴，偏偏心裡藏著事不肯同朕說實話。」`;
+    }
+    return `他靜靜聽完你這番話，指腹摩挲著玉扳指，眼神深邃地凝視你半晌：「宮裡人人都在算計恩寵，唯獨你這句話，叫朕聽出了幾分真心。」`;
+  }
+
+  async function callGeminiDialogue(userInput, sceneContext) {
+    const apiKey = getSavedApiKey();
+    if (!apiKey) return null;
+
+    const sysPrompt = `你是古風宮廷互動遊戲《深宮浮生錄》的劇情與帝王對戲引擎。
+【世界觀】：${state.world.dynasty || "大靖"}・${state.world.reign}${state.year}年，皇帝為${state.world.emperor}（隱藏性格：${state.world.emperorHidden || "深沉內斂"}）。
+【玩家身分】：${state.name}，位份【${RANKS[state.rankIdx].name}】，心性【${state.persona}】，當前聖寵 ${state.favor}，孕象：${state.pregnantMonth > 0 ? "懷孕第" + state.pregnantMonth + "月" : "無"}。
+【近期記憶庫】：${state.memories.slice(0, 5).join("；") || "初入宮闈"}。
+【當前場景】：${sceneContext}
+請嚴格緊扣當前場景與玩家輸入的動作/台詞接戲，用 60~120 字繁體中文描寫皇帝（或當前對手角色）的神態動作與回應台詞，文風典雅細膩、有活人感與拉扯張力，不要出戲，不要條列說明。`;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `${sysPrompt}\n\n玩家輸入：「${userInput}」` }] }],
+          generationConfig: { temperature: 0.85, maxOutputTokens: 260 }
+        })
+      });
+      clearTimeout(timer);
+      if (!res.ok) return null;
+      const data = await res.json();
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      return reply ? reply.trim() : null;
+    } catch (e) {
+      clearTimeout(timer);
+      return null;
+    }
+  }
+
+  async function handleFreeTalk() {
     const inp = document.getElementById("free-talk-input");
+    const btn = document.getElementById("btn-send-freetalk");
     const txt = (inp.value || "").trim();
     if (!txt) return;
     inp.value = "";
 
     const bodyEl = document.getElementById("story-body");
-    let reaction = "";
-    if (/茶|湯|酒|羹/.test(txt)) {
-      reaction = `他目光落在你手中的盞沿上，唇角微勾，接過淺啜一口：「你這雙手調出來的滋味，倒是比御膳房還合朕心意。」`;
-    } else if (/笑|羞|低頭|垂眸|紅/.test(txt)) {
-      reaction = `見你這般神態，他眼底暗色一沉，伸指輕輕挑起你下頷：「在朕面前，何必還作這副小女兒家的拘謹模樣？」`;
-    } else if (/冷|退|規矩|不敢|臣妾/.test(txt)) {
-      reaction = `聽你把話說得如此滴水不漏，他眉梢微挑，低笑一聲：「好一張伶俐的嘴，偏偏心裡藏著事不肯同朕說實話。」`;
-    } else {
-      reaction = `他靜靜聽完你這番話，指腹摩挲著玉扳指，眼神深邃地凝視你半晌：「宮裡人人都在算計恩寵，唯獨你這句話，叫朕聽出了幾分真心。」`;
+    const sceneTitle = document.getElementById("story-title").textContent;
+    const recentScene = bodyEl.textContent.slice(-300);
+
+    btn.disabled = true;
+    btn.textContent = "思量中…";
+    bodyEl.textContent += `\n\n【你】：「${txt}」`;
+
+    let reaction = await callGeminiDialogue(txt, `${sceneTitle}｜${recentScene}`);
+    if (!reaction) {
+      reaction = localFallbackReply(txt);
     }
 
     if (state.session && state.session.type === "intimate") {
@@ -925,7 +1137,9 @@ const SCHEME_EVENTS = [
     } else {
       state.favor += 2;
     }
-    bodyEl.textContent += `\n\n【你】：「${txt}」\n【回應】：${reaction}`;
+    bodyEl.textContent += `\n【回應】：${reaction}`;
+    btn.disabled = false;
+    btn.textContent = "開口";
   }
 
   function finishActionAndCheckTurn() {
@@ -954,7 +1168,7 @@ const SCHEME_EVENTS = [
     }
 
     state.isIntimateLocked = true;
-    const myChance = Math.min(0.85, 0.34 + state.favor * 0.006);
+    const myChance = Math.min(0.85, 0.32 + state.favor * 0.006);
     const isMe = (state.pregnantMonth <= 6) && (Math.random() < myChance);
 
     if (isMe) {
@@ -1221,9 +1435,9 @@ const SCHEME_EVENTS = [
 
     if (item.kind === "birth") {
       openStoryStage({
-        title: "🎉 麟趾呈祥・平安誕育皇嗣！",
+        title: "🎉 麟趾呈祥・洗三禮與皇嗣賜名！",
         tag: "六宮大喜",
-        body: `經歷十月懷胎，你平安誕下第 ${state.childrenCount} 位皇嗣！聖上龍顏大悅，親賜洗三厚禮，位份亦隨之晉升！`,
+        body: `經歷十月懷胎，你平安誕下第 ${state.childrenCount} 位皇嗣！聖上龍顏大悅，親臨洗三禮並賜下長命金鎖，你的位份亦隨之晉升！`,
         choices: [{ text: "謝主隆恩，抱緊皇嗣", onSelect: () => drainDeferredQueue() }],
         allowFreeTalk: false
       });
@@ -1344,6 +1558,7 @@ const SCHEME_EVENTS = [
       content.innerHTML = `
         <div class="story-text">
 • <strong>芳名位份：</strong>${state.name}（${RANKS[state.rankIdx].name}）
+• <strong>燭下心性：</strong>${state.persona || "玲瓏剔透"}
 • <strong>主位資格：</strong>${RANKS[state.rankIdx].mainSeat ? "已封一宮主位（免例行避子湯）" : "無主位（侍寢次日敬事房必賜避子湯）"}
 • <strong>當前聖寵：</strong>${state.favor}
 • <strong>才情 / 儀態：</strong>${state.talent} / ${state.poise}
@@ -1354,18 +1569,39 @@ const SCHEME_EVENTS = [
         </div>
       `;
     } else if (type === "log") {
-      title.textContent = "📜 後宮實錄（歷史軌跡）";
+      title.textContent = "📜 後宮實錄（長短期事件記憶庫）";
       content.innerHTML = state.logs.length
         ? state.logs.map(l => `<div style="font-size:0.83rem; padding:6px 0; border-bottom:1px solid var(--border);">${l}</div>`).join("")
         : `<div style="color:var(--muted);">尚無實錄記載。</div>`;
     } else if (type === "factions") {
-      title.textContent = "👥 六宮三大派系與後宮群像";
+      title.textContent = "👥 六宮三大派系與帝王隱藏性格";
       content.innerHTML = `
+        <div style="background:#170c11; padding:9px; border-radius:10px; border:1px solid var(--border); margin-bottom:10px; font-size:0.82rem;">
+          <div>• <strong>當朝天子：</strong>${state.world.emperor}</div>
+          <div>• <strong>帝王隱藏性格：</strong><span style="color:var(--gold);">${state.world.emperorHidden || "暗慕才情・最厭外戚干政"}</span></div>
+        </div>
         <div style="margin-bottom:10px;">
           ${Object.entries(state.factions).map(([k, v]) => `<div class="badge" style="display:block; margin-bottom:6px;">• <strong>${k}：</strong>好感／敵意值 ${v >= 0 ? "+" + v : v}</div>`).join("")}
         </div>
         <strong style="color:var(--gold); font-size:0.88rem;">後宮主要妃嬪動向：</strong>
         ${CONCUBINES.map(c => `<div style="font-size:0.82rem; margin-top:4px;">• ${c.name}（${c.faction}｜聖寵 ${c.favor}）</div>`).join("")}
+      `;
+    } else if (type === "api") {
+      title.textContent = "🔑 靈犀AI引擎設定（Gemini 免費 API Key）";
+      const curKey = getSavedApiKey();
+      content.innerHTML = `
+        <div style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">
+          貼上 Google AI Studio 免費套餐 API Key（只要貼一次即自動保存在你自己的瀏覽器本機，不會上傳至公開網頁）。
+        </div>
+        <input id="modal-api-input" type="password" class="input-box" value="${curKey}" placeholder="請貼上 AIza... 開頭的免費 API Key" />
+        <div class="row" style="margin-top:8px;">
+          <button class="btn btn-primary" style="flex:1; padding:9px; font-size:0.86rem;" data-act="save-modal-key">💾 保存金鑰</button>
+          <button class="btn btn-gold" style="flex:1; padding:9px; font-size:0.86rem;" data-act="test-modal-key">⚡ 測試連線</button>
+          <button class="btn" style="padding:9px; font-size:0.86rem;" data-act="clear-modal-key">清除</button>
+        </div>
+        <div id="modal-api-status" style="font-size:0.82rem; color:var(--gold); margin-top:8px;">
+          ${curKey ? `目前狀態：已載入金鑰（...${curKey.slice(-4)}）` : "目前狀態：未填寫金鑰（使用本地劇本引擎）"}
+        </div>
       `;
     } else if (type === "save") {
       title.textContent = "💾 存檔管理、SL回溯與多行存檔碼";
@@ -1374,7 +1610,7 @@ const SCHEME_EVENTS = [
         const raw = localStorage.getItem(MANUAL_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          manualInfo = `已存檔：【${parsed.name}・${RANKS[parsed.rankIdx].name}】${parsed.world.dynasty || "大靖"}${parsed.world.reign}${parsed.year}年（聖寵 ${parsed.favor}）`;
+          manualInfo = `已存檔：【${parsed.name}・${RANKS[parsed.rankIdx].name}】${parsed.world.dynasty || ""}${parsed.world.reign}${parsed.year}年（聖寵 ${parsed.favor}）`;
         }
       } catch (e) {}
 
@@ -1390,7 +1626,7 @@ const SCHEME_EVENTS = [
 
         <div style="background:#170c11; padding:10px; border-radius:10px; border:1px solid var(--border); margin-bottom:10px;">
           <strong style="color:var(--gold); font-size:0.88rem;">2. 多行存檔碼生成器（跨裝置／防遺失備份）</strong>
-          <div style="font-size:0.78rem; color:var(--muted); margin:4px 0 6px;">點擊「✨ 生成存檔碼」即可在下方顯示完整字串，長按或點擊複製保存：</div>
+          <div style="font-size:0.78rem; color:var(--muted); margin:4px 0 6px;">點擊「✨ 生成存檔碼」即可在下方顯示完整字串，手機長按即可全選保存：</div>
           <textarea id="save-code-box" rows="4" placeholder="點擊下方「✨ 生成存檔碼」生成字串，或在此貼上存檔碼後按「📥 還原」……"></textarea>
           <div class="row" style="margin-top:8px;">
             <button class="btn btn-gold" style="flex:1;" data-act="gen-code">✨ 生成存檔碼</button>
@@ -1404,15 +1640,13 @@ const SCHEME_EVENTS = [
     }
   }
 
-  document.addEventListener("click", (e) => {
+  document.addEventListener("click", async (e) => {
     const target = e.target.closest("[data-act]");
     if (!target) return;
     const act = target.getAttribute("data-act");
 
-    if (act === "reroll-world") {
-      generateNewWorld();
-      showToast("🎲 朝局已重鑄！");
-    } else if (act === "rand-name") {
+    if (act === "reroll-world") generateNewWorld();
+    else if (act === "rand-name") {
       document.getElementById("player-name").value = FIRST_NAMES[Math.floor(Math.random() * FIRST_NAMES.length)];
     } else if (act === "rand-family") {
       state.familyId = FAMILIES[Math.floor(Math.random() * FAMILIES.length)].id;
@@ -1420,22 +1654,20 @@ const SCHEME_EVENTS = [
     } else if (act === "pick-family") {
       state.familyId = target.getAttribute("data-fid");
       renderFamilyGrid();
+    } else if (act === "save-setup-key") {
+      const val = (document.getElementById("setup-api-input").value || "").trim();
+      setSavedApiKey(val);
+      document.getElementById("setup-api-msg").textContent = val ? "✅ 已將免費 API Key 保存至你的瀏覽器本機！" : "已清空金鑰，將使用本地劇本模式。";
+    } else if (act === "test-setup-key") {
+      const val = (document.getElementById("setup-api-input").value || "").trim();
+      setSavedApiKey(val);
+      const msgEl = document.getElementById("setup-api-msg");
+      if (!val) { msgEl.textContent = "⚠️ 請先貼上 API Key 再測試連線！"; return; }
+      msgEl.textContent = "⏳ 正在測試與 Google AI Studio 免費套餐連線……";
+      const testRes = await callGeminiDialogue("請臣妾向陛下請安", "養心殿測試連線");
+      msgEl.textContent = testRes ? `🎉 連線成功！AI 回應：「${testRes}」` : "❌ 連線失敗或金鑰有誤，請檢查是否複製完整（遊戲仍可正常使用本地模式）。";
     } else if (act === "start-quiz") {
-      const rawName = (document.getElementById("player-name").value || "").trim();
-      if (rawName) state.name = rawName;
-      const fam = FAMILIES.find(f => f.id === state.familyId) || FAMILIES[0];
-      state.rankIdx = fam.rankIdx;
-      state.silver = fam.silver;
-      state.talent = fam.talent;
-      state.poise = fam.poise;
-      if (fam.id === "neiwufu") state.evidenceCount += 2;
-      if (fam.id === "doctor") state.constitution = 100;
-      if (state.factions[fam.faction] !== undefined) state.factions[fam.faction] += 12;
-      state.artUrl = getFallbackArt(state.rankIdx, state.artSeed);
-      addLog(`以【${fam.name}】出身入宮，初封【${RANKS[state.rankIdx].name}】。`);
-      document.getElementById("setup-screen").classList.add("hidden");
-      document.getElementById("game-screen").classList.remove("hidden");
-      refreshHUD();
+      startCandleQuiz();
     } else if (act === "accompany") {
       startDayAccompany(target.getAttribute("data-mode"));
     } else if (act === "daily") {
@@ -1443,23 +1675,39 @@ const SCHEME_EVENTS = [
     } else if (act === "send-freetalk") {
       handleFreeTalk();
     } else if (act === "reroll-art") {
-      if (state.rerollLeft <= 0) return showToast("🎨 本局重繪次數已用盡");
+      if (state.rerollLeft <= 0) return;
       state.rerollLeft--;
       state.artSeed++;
       document.getElementById("btn-reroll-art").textContent = `🎨 重繪 (${state.rerollLeft}/3)`;
-      state.artUrl = getFallbackArt(state.rankIdx, state.artSeed);
+      state.artUrl = getFallbackArt(state.rankIdx, state.artStyle, state.artSeed);
       refreshHUD();
-      showToast("🎨 已重新繪製華服立繪");
     } else if (act === "open-stats") openModal("stats");
     else if (act === "open-log") openModal("log");
     else if (act === "open-factions") openModal("factions");
+    else if (act === "open-api") openModal("api");
     else if (act === "open-save") openModal("save");
     else if (act === "close-modal") document.getElementById("modal-mask").classList.remove("show");
-    else if (act === "do-manual-save") {
+    else if (act === "save-modal-key") {
+      const val = (document.getElementById("modal-api-input").value || "").trim();
+      setSavedApiKey(val);
+      document.getElementById("modal-api-status").textContent = val ? `✅ 已保存金鑰（...${val.slice(-4)}）！` : "已清除金鑰。";
+    } else if (act === "clear-modal-key") {
+      document.getElementById("modal-api-input").value = "";
+      setSavedApiKey("");
+      document.getElementById("modal-api-status").textContent = "已清除金鑰，切回本地劇本模式。";
+    } else if (act === "test-modal-key") {
+      const val = (document.getElementById("modal-api-input").value || "").trim();
+      setSavedApiKey(val);
+      const st = document.getElementById("modal-api-status");
+      if (!val) { st.textContent = "⚠️ 請先貼上 API Key 再測試！"; return; }
+      st.textContent = "⏳ 正在測試與 Google AI Studio 免費套餐連線……";
+      const testRes = await callGeminiDialogue("請臣妾向陛下請安", "養心殿測試連線");
+      st.textContent = testRes ? `🎉 連線成功！AI 回應：「${testRes}」` : "❌ 連線失敗或金鑰有誤，請檢查是否複製完整（遊戲仍可正常使用本地模式）。";
+    } else if (act === "do-manual-save") {
       try {
         localStorage.setItem(MANUAL_KEY, JSON.stringify(state));
-        document.getElementById("manual-save-info").textContent = `✅ 剛剛已保存：【${state.name}・${RANKS[state.rankIdx].name}】${state.world.dynasty || "大靖"}${state.world.reign}${state.year}年`;
-        showToast("💾 手動 SL 存檔已保存！");
+        document.getElementById("manual-save-info").textContent = `✅ 剛剛已保存：【${state.name}・${RANKS[state.rankIdx].name}】${state.world.reign}${state.year}年`;
+        showToast("✅ 已保存到本地手動 SL 存檔槽！");
       } catch (err) {}
     } else if (act === "do-manual-load") {
       try {
@@ -1468,14 +1716,15 @@ const SCHEME_EVENTS = [
         state = Object.assign(state, JSON.parse(raw));
         document.getElementById("modal-mask").classList.remove("show");
         document.getElementById("setup-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.add("hidden");
         document.getElementById("game-screen").classList.remove("hidden");
         closeStoryStageToFree();
-        showToast("📂 已讀取手動存檔！");
-      } catch (err) { showToast("⚠️ 讀取失敗"); }
+        showToast("📂 已讀取本地手動存檔！");
+      } catch (err) { showToast("❌ 讀取失敗"); }
     } else if (act === "gen-code") {
       const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
       document.getElementById("save-code-box").value = code;
-      showToast("✨ 存檔碼已生成！");
+      showToast("✨ 多行存檔碼已生成！");
     } else if (act === "copy-code") {
       const box = document.getElementById("save-code-box");
       if (!box.value) box.value = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
@@ -1484,7 +1733,7 @@ const SCHEME_EVENTS = [
         document.execCommand("copy");
         showToast("📋 存檔碼已複製到剪貼簿！");
       } catch (err) {
-        showToast("📋 存檔碼已選取，請直接複製！");
+        showToast("存檔碼已生成於框內，請長按全選複製！");
       }
     } else if (act === "import-code") {
       const code = (document.getElementById("save-code-box").value || "").trim();
@@ -1494,10 +1743,11 @@ const SCHEME_EVENTS = [
         state = Object.assign(state, parsed);
         document.getElementById("modal-mask").classList.remove("show");
         document.getElementById("setup-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.add("hidden");
         document.getElementById("game-screen").classList.remove("hidden");
         closeStoryStageToFree();
-        showToast("✅ 存檔碼還原成功！");
-      } catch (err) { showToast("⚠️ 存檔碼格式有誤！"); }
+        showToast("📥 存檔碼還原成功！");
+      } catch (err) { showToast("❌ 存檔碼格式有誤，請確認是否完整貼上！"); }
     } else if (act === "reset-all") {
       try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
       location.reload();
@@ -1508,9 +1758,14 @@ const SCHEME_EVENTS = [
     generateNewWorld();
     document.getElementById("player-name").value = FIRST_NAMES[0];
     renderFamilyGrid();
+    syncApiBadges();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+  window.addEventListener("load", () => {
+    const wp = document.getElementById("world-preview");
+    if (wp && wp.textContent.includes("正在載入")) boot();
+  });
 })();
 </script>
 </body>
