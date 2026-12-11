@@ -144,7 +144,7 @@
   <!-- ================= 1. 開局設定畫面 ================= -->
   <div id="setup-screen">
     <div class="card" style="text-align:center;">
-      <div class="badge badge-gold">v4.7・萬象靈犀版（AI Studio 免費通道直連）</div>
+      <div class="badge badge-gold">v4.7・萬象靈犀版（429 智能輪詢備援）</div>
       <div class="title-main">深宮浮生錄：鳳唳九霄</div>
       <div class="sub-main">四季大宴・行宮隨駕・茜紗帳底話君心</div>
     </div>
@@ -156,19 +156,26 @@
         <span class="badge badge-ok" id="setup-api-badge">本地劇本模式</span>
       </div>
       <div style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">
-        支援 <strong>Google Gemini（直連 AI Studio 免費通道・相容 AQ. 與 AIza）</strong>、<strong>DeepSeek</strong>、<strong>OpenAI</strong> 或<strong>自訂端點</strong>；僅保存在瀏覽器本機，未填寫亦可使用內建劇本引擎完整遊玩。
+        支援 <strong>Google Gemini（自動過濾無額度模型＋429 自動輪詢備援）</strong>、<strong>DeepSeek</strong>、<strong>OpenAI</strong> 或<strong>自訂端點</strong>；設定僅保存在瀏覽器本機，未填寫亦可使用內建劇本引擎完整遊玩。
       </div>
 
       <div style="margin-bottom:8px;">
         <label style="font-size:0.76rem; color:var(--gold-light); display:block; margin-bottom:4px;">選擇 AI 服務商：</label>
         <select id="setup-provider-select">
-          <option value="gemini">Google Gemini（AI Studio 免費通道・支援 AQ. / AIza）</option>
+          <option value="gemini">Google Gemini（AI Studio 免費／付費通用・相容 AQ. / AIza）</option>
           <option value="deepseek">DeepSeek 深度求索（deepseek-chat・中文古風極佳）</option>
           <option value="openai">OpenAI ChatGPT（gpt-4o-mini）</option>
           <option value="custom">自訂 OpenAI 相容端點（OpenRouter / Groq / 本地 Ollama）</option>
         </select>
       </div>
 
+      <!-- Gemini 選填指定模型框 -->
+      <div id="setup-gemini-model-box" style="margin-bottom:8px;">
+        <label style="font-size:0.74rem; color:var(--muted); display:block; margin-bottom:3px;">指定 Gemini 模型（選填，留空則自動匹配可用標準 Flash 模型）：</label>
+        <input id="setup-gemini-model" class="input-box" placeholder="留空自動輪詢（如 gemini-3.8-flash / gemini-2.5-flash）" />
+      </div>
+
+      <!-- 自訂端點專用欄位 -->
       <div id="setup-custom-fields" class="hidden" style="background:#170c11; padding:8px; border-radius:10px; border:1px solid var(--border); margin-bottom:8px;">
         <div style="margin-bottom:6px;">
           <label style="font-size:0.74rem; color:var(--muted); display:block; margin-bottom:3px;">Base URL（填至 /v1 或完整 /chat/completions）：</label>
@@ -535,7 +542,7 @@ const SCHEME_EVENTS = [
 (function(){
   const STORAGE_KEY = "palace_rpg_v47_auto";
   const MANUAL_SLOTS = ["palace_rpg_v47_slot1", "palace_rpg_v47_slot2", "palace_rpg_v47_slot3"];
-  const AI_CFG_STORAGE = "palace_rpg_ai_cfg_v47";
+  const AI_CFG_STORAGE = "palace_rpg_ai_cfg_v47_fixed";
 
   const PROVIDER_META = {
     gemini:   { name: "Google Gemini", defaultModel: "gemini-3.8-flash" },
@@ -544,8 +551,8 @@ const SCHEME_EVENTS = [
     custom:   { name: "自訂 OpenAI 相容端點", defaultModel: "gpt-4o-mini" }
   };
 
-  // 記憶已成功連通的 Gemini 免費通道端點配置（避免每次對話重複探測）
-  let activeGeminiEndpoint = null;
+  // 快取成功連通的 Gemini 端點與模型（後續對戲秒速直連，不再重複試探）
+  let cachedWorkingEndpoint = null;
 
   let state = {
     world: { dynasty: "大靖", reign: "景明", emperor: EMPERORS[0].title, emperorHidden: EMPERORS[0].hidden, queen: QUEENS[0] },
@@ -588,32 +595,36 @@ const SCHEME_EVENTS = [
     setTimeout(() => { if (div.parentNode) div.remove(); }, 2800);
   }
 
-  // ================= 通用多模型 AI 引擎適配器（Universal AI Adapter） =================
+  // ================= 通用多模型 AI 引擎適配器（Universal Multi-Model Adapter） =================
   function getSavedAiConfig() {
     try {
-      const raw = localStorage.getItem(AI_CFG_STORAGE) || localStorage.getItem("palace_rpg_universal_ai_cfg");
+      const raw = localStorage.getItem(AI_CFG_STORAGE)
+        || localStorage.getItem("palace_rpg_ai_cfg_v47")
+        || localStorage.getItem("palace_rpg_universal_ai_cfg");
       if (raw) {
         const parsed = JSON.parse(raw);
         return {
           provider: parsed.provider || "gemini",
           apiKey: (parsed.apiKey || "").trim(),
+          geminiModel: (parsed.geminiModel || "").trim(),
           customUrl: (parsed.customUrl || "").trim(),
           customModel: (parsed.customModel || "").trim()
         };
       }
       const legacy = (localStorage.getItem("palace_rpg_gemini_key") || "").trim();
       if (legacy) {
-        return { provider: "gemini", apiKey: legacy, customUrl: "", customModel: "" };
+        return { provider: "gemini", apiKey: legacy, geminiModel: "", customUrl: "", customModel: "" };
       }
     } catch (e) {}
-    return { provider: "gemini", apiKey: "", customUrl: "", customModel: "" };
+    return { provider: "gemini", apiKey: "", geminiModel: "", customUrl: "", customModel: "" };
   }
 
   function saveAiConfig(cfg) {
-    activeGeminiEndpoint = null;
+    cachedWorkingEndpoint = null;
     const clean = {
       provider: cfg.provider || "gemini",
       apiKey: (cfg.apiKey || "").trim(),
+      geminiModel: (cfg.geminiModel || "").trim(),
       customUrl: (cfg.customUrl || "").trim(),
       customModel: (cfg.customModel || "").trim()
     };
@@ -622,6 +633,7 @@ const SCHEME_EVENTS = [
         localStorage.setItem(AI_CFG_STORAGE, JSON.stringify(clean));
       } else {
         localStorage.removeItem(AI_CFG_STORAGE);
+        localStorage.removeItem("palace_rpg_ai_cfg_v47");
         localStorage.removeItem("palace_rpg_universal_ai_cfg");
         localStorage.removeItem("palace_rpg_gemini_key");
       }
@@ -645,9 +657,11 @@ const SCHEME_EVENTS = [
     return null;
   }
 
-  function toggleCustomFields(prefix, provider) {
-    const box = document.getElementById(`${prefix}-custom-fields`);
-    if (box) box.classList.toggle("hidden", provider !== "custom");
+  function toggleProviderFields(prefix, provider) {
+    const customBox = document.getElementById(`${prefix}-custom-fields`);
+    const geminiBox = document.getElementById(`${prefix}-gemini-model-box`);
+    if (customBox) customBox.classList.toggle("hidden", provider !== "custom");
+    if (geminiBox) geminiBox.classList.toggle("hidden", provider !== "gemini");
   }
 
   function syncApiBadges() {
@@ -656,14 +670,16 @@ const SCHEME_EVENTS = [
     const setupBadge = document.getElementById("setup-api-badge");
     const setupProv = document.getElementById("setup-provider-select");
     const setupInput = document.getElementById("setup-api-input");
+    const setupGemModel = document.getElementById("setup-gemini-model");
     const setupUrl = document.getElementById("setup-custom-url");
     const setupModel = document.getElementById("setup-custom-model");
     const hint = document.getElementById("freetalk-engine-hint");
 
     if (setupProv) {
       setupProv.value = cfg.provider;
-      toggleCustomFields("setup", cfg.provider);
+      toggleProviderFields("setup", cfg.provider);
     }
+    if (setupGemModel && cfg.geminiModel && !setupGemModel.value) setupGemModel.value = cfg.geminiModel;
     if (setupUrl && cfg.customUrl && !setupUrl.value) setupUrl.value = cfg.customUrl;
     if (setupModel && cfg.customModel && !setupModel.value) setupModel.value = cfg.customModel;
     if (setupInput && cfg.apiKey && !setupInput.value) setupInput.value = cfg.apiKey;
@@ -679,13 +695,14 @@ const SCHEME_EVENTS = [
     }
 
     if (hint) {
+      const activeModelText = cachedWorkingEndpoint ? `・${cachedWorkingEndpoint.model}` : "";
       hint.textContent = cfg.apiKey
-        ? `當前對話引擎：✨ ${pMeta.name}（已記憶 ${state.memories.length} 條經歷）`
+        ? `當前對話引擎：✨ ${pMeta.name}${activeModelText}（已記憶 ${state.memories.length} 條經歷）`
         : "當前對話引擎：🌿 本地情境感應（點擊頂部「🔑 AI引擎」可隨時切換 Gemini/DeepSeek/OpenAI）";
     }
   }
 
-  // 統一呼叫入口：分流 Google Gemini（純走 AI Studio 免費端點）與 OpenAI 相容協議
+  // 統一呼叫入口：分流 Google Gemini 與 OpenAI 相容協議
   async function callUniversalAI(prompt, systemInstruction, isTest = false, overrideCfg = null) {
     const cfg = overrideCfg || getSavedAiConfig();
     const apiKey = (cfg.apiKey || "").trim();
@@ -694,14 +711,28 @@ const SCHEME_EVENTS = [
     }
 
     if (cfg.provider === "gemini") {
-      return await callGeminiFreeTierAdapter(apiKey, prompt, systemInstruction, isTest);
+      return await callGeminiSmartAdapter(cfg, prompt, systemInstruction, isTest);
     }
     return await callOpenAICompatibleAdapter(cfg, prompt, systemInstruction, isTest);
   }
 
-  // 向 AI Studio 免費通道（generativelanguage.googleapis.com）查詢此專案可用模型清單
-  // 嚴格避開 aiplatform.googleapis.com，徹底杜絕 Agent Platform API HTTP 403 錯誤
-  async function discoverGeminiFreeModels(apiKey) {
+  // 過濾掉免費層額度為 0 的特殊/實驗型號（例如 gemini-omni-1.2-flash、exp、live、tts 等）
+  function isStandardTextGeminiModel(modelName) {
+    if (!modelName) return false;
+    const lower = modelName.toLowerCase();
+    if (!lower.includes("gemini")) return false;
+    const bannedKeywords = [
+      "omni", "exp", "live", "tts", "image", "vision",
+      "audio", "embedding", "aqa", "bisheng", "learnlm", "robotics", "computer-use"
+    ];
+    for (const kw of bannedKeywords) {
+      if (lower.includes(kw)) return false;
+    }
+    return lower.includes("flash") || lower.includes("pro");
+  }
+
+  // 向 generativelanguage.googleapis.com 查詢此帳號可用模型清單（嚴格避開 aiplatform 403）
+  async function discoverStandardGeminiModels(apiKey) {
     const encodedKey = encodeURIComponent(apiKey);
     const listAttempts = [
       {
@@ -727,10 +758,8 @@ const SCHEME_EVENTS = [
           for (const m of list) {
             const rawName = (m.name || "").replace(/^models\//, "");
             const methods = m.supportedGenerationMethods || [];
-            if (rawName && (methods.length === 0 || methods.includes("generateContent"))) {
-              if (/gemini/i.test(rawName) && !/embedding|vision|audio|image|tts|aqa/i.test(rawName)) {
-                discovered.push(rawName);
-              }
+            if (isStandardTextGeminiModel(rawName) && (methods.length === 0 || methods.includes("generateContent"))) {
+              discovered.push(rawName);
             }
           }
           if (discovered.length > 0) break;
@@ -742,24 +771,32 @@ const SCHEME_EVENTS = [
       "gemini-3.8-flash",
       "gemini-2.5-flash",
       "gemini-2.5-flash-lite",
+      "gemini-3.8-pro",
+      "gemini-2.5-pro",
       "gemini-1.5-flash"
     ];
-    const sorted = [...new Set(discovered)].sort((a, b) => {
+
+    const uniqueList = [...new Set(discovered)];
+    uniqueList.sort((a, b) => {
       const ia = priorityOrder.findIndex(p => a === p || a.startsWith(p));
       const ib = priorityOrder.findIndex(p => b === p || b.startsWith(p));
       if (ia !== -1 && ib !== -1) return ia - ib;
       if (ia !== -1) return -1;
       if (ib !== -1) return 1;
-      const aFlash = /flash/i.test(a) ? 0 : 1;
-      const bFlash = /flash/i.test(b) ? 0 : 1;
+      const aFlash = a.includes("flash") ? 0 : 1;
+      const bFlash = b.includes("flash") ? 0 : 1;
       if (aFlash !== bFlash) return aFlash - bFlash;
       return b.localeCompare(a, undefined, { numeric: true });
     });
-    return sorted;
+    return uniqueList;
   }
 
-  async function callGeminiFreeTierAdapter(apiKey, prompt, systemInstruction, isTest) {
+  // Google Gemini 智能適配器：支援 429 / 404 自動輪詢備援，絕不卡死在 limit: 0 模型
+  async function callGeminiSmartAdapter(cfg, prompt, systemInstruction, isTest) {
+    const apiKey = cfg.apiKey;
     const encodedKey = encodeURIComponent(apiKey);
+    const userSpecifiedModel = (cfg.geminiModel || "").trim().replace(/^models\//, "");
+
     const payload = {
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: {
@@ -771,47 +808,60 @@ const SCHEME_EVENTS = [
       payload.systemInstruction = { parts: [{ text: systemInstruction }] };
     }
 
-    // 僅建構 generativelanguage.googleapis.com 免費通道候補（優先 x-goog-api-key Header，備援 ?key= Query）
-    const buildFreeEndpoints = (modelIds) => {
-      const list = [];
-      for (const mid of modelIds) {
-        list.push({
-          id: `free-${mid}-header`,
-          model: mid,
-          label: `Google AI Studio（${mid}・Header驗證）`,
-          url: `https://generativelanguage.googleapis.com/v1beta/models/${mid}:generateContent`,
-          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }
-        });
-        list.push({
-          id: `free-${mid}-query`,
-          model: mid,
-          label: `Google AI Studio（${mid}・Query驗證）`,
-          url: `https://generativelanguage.googleapis.com/v1beta/models/${mid}:generateContent?key=${encodedKey}`,
-          headers: { "Content-Type": "application/json" }
-        });
-      }
-      return list;
-    };
-
-    // 第一步：優先從 AI Studio 免費端點查詢當前金鑰專案實際開放的模型清單
+    // 組裝候選標準模型清單（先放用戶手動指定 -> 快取可用模型 -> 動態查詢清單 -> 內建主力清單）
     let candidateModels = [];
-    if (!isTest && activeGeminiEndpoint) {
-      candidateModels = [activeGeminiEndpoint.model];
-    } else {
-      const discovered = await discoverGeminiFreeModels(apiKey);
-      const fallbackDefaults = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-1.5-flash"];
-      candidateModels = [...new Set([...discovered, ...fallbackDefaults])].slice(0, 5);
+    if (userSpecifiedModel) {
+      candidateModels.push(userSpecifiedModel);
+    }
+    if (!isTest && cachedWorkingEndpoint && cachedWorkingEndpoint.model) {
+      candidateModels.push(cachedWorkingEndpoint.model);
     }
 
-    let queue = buildFreeEndpoints(candidateModels);
-    if (!isTest && activeGeminiEndpoint) {
-      queue = [activeGeminiEndpoint, ...queue.filter(c => c.id !== activeGeminiEndpoint.id)];
+    const discovered = await discoverStandardGeminiModels(apiKey);
+    const hardcodedDefaults = [
+      "gemini-3.8-flash",
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
+      "gemini-3.8-pro",
+      "gemini-2.5-pro"
+    ];
+    candidateModels = [...new Set([...candidateModels, ...discovered, ...hardcodedDefaults])].slice(0, 7);
+
+    // 針對每個候選模型，先嘗試 x-goog-api-key Header，若被拒再嘗試 ?key= Query
+    const attempts = [];
+    for (const mid of candidateModels) {
+      attempts.push({
+        model: mid,
+        authType: "header",
+        label: `Google Gemini（${mid}）`,
+        url: `https://generativelanguage.googleapis.com/v1beta/models/${mid}:generateContent`,
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }
+      });
+      attempts.push({
+        model: mid,
+        authType: "query",
+        label: `Google Gemini（${mid}）`,
+        url: `https://generativelanguage.googleapis.com/v1beta/models/${mid}:generateContent?key=${encodedKey}`,
+        headers: { "Content-Type": "application/json" }
+      });
     }
 
-    let lastError = "無法連線至 Google AI Studio 免費端點";
-    for (const ep of queue) {
+    // 若非測試模式且已有快取成功通道，優先置頂
+    if (!isTest && cachedWorkingEndpoint) {
+      const idx = attempts.findIndex(a => a.model === cachedWorkingEndpoint.model && a.authType === cachedWorkingEndpoint.authType);
+      if (idx > 0) {
+        const [hit] = attempts.splice(idx, 1);
+        attempts.unshift(hit);
+      }
+    }
+
+    let lastError = "無法連線至 Google Gemini 伺服器";
+    const triedSummary = [];
+
+    for (let i = 0; i < attempts.length; i++) {
+      const ep = attempts[i];
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 10000);
+      const timer = setTimeout(() => controller.abort(), 9500);
       try {
         const res = await fetch(ep.url, {
           method: "POST",
@@ -825,7 +875,7 @@ const SCHEME_EVENTS = [
           const data = await res.json();
           const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
           if (replyText && replyText.trim()) {
-            activeGeminiEndpoint = ep;
+            cachedWorkingEndpoint = ep;
             return { ok: true, text: replyText.trim(), channelLabel: ep.label };
           }
           lastError = "HTTP 200 但模型回傳內容為空";
@@ -836,10 +886,19 @@ const SCHEME_EVENTS = [
             if (errJson?.error?.message) errMsg = `HTTP ${res.status}：${errJson.error.message}`;
           } catch (e) {}
           lastError = errMsg;
-          // 404 代表此模型代號未開放，繼續嘗試清單中的下一個模型
-          if (res.status === 404) continue;
-          // 若同模型 Header 驗證被拒，允許繼續嘗試該模型的 ?key= Query 驗證
-          if (ep.id.endsWith("-header")) continue;
+          triedSummary.push(`${ep.model}(${res.status})`);
+
+          // 關鍵修復：遇到 429（如某型號免費額度為 0 或暫時限流）或 404（型號不存在），
+          // 直接跳過同模型的另一種驗證方式，立刻切換測試清單中的下一個標準模型！
+          if (res.status === 429 || res.status === 404) {
+            if (ep.authType === "header" && attempts[i + 1] && attempts[i + 1].model === ep.model) {
+              i++;
+            }
+            continue;
+          }
+
+          // 若同模型 Header 驗證收到 400/401/403，允許嘗試該模型的 ?key= Query 驗證
+          if (ep.authType === "header") continue;
           break;
         }
       } catch (fetchErr) {
@@ -850,7 +909,8 @@ const SCHEME_EVENTS = [
       }
     }
 
-    return { ok: false, error: lastError };
+    const shortTried = triedSummary.length ? `\n已自動輪詢：${[...new Set(triedSummary)].join(" → ")}` : "";
+    return { ok: false, error: `${lastError}${shortTried}` };
   }
 
   async function callOpenAICompatibleAdapter(cfg, prompt, systemInstruction, isTest) {
@@ -1496,7 +1556,10 @@ const SCHEME_EVENTS = [
     const cfg = getSavedAiConfig();
     if (cfg.apiKey) {
       const apiRes = await callUniversalAI(`玩家輸入：「${txt}」`, sysPrompt, false, cfg);
-      if (apiRes.ok) reaction = apiRes.text;
+      if (apiRes.ok) {
+        reaction = apiRes.text;
+        syncApiBadges();
+      }
     }
     if (!reaction) {
       reaction = localFallbackReply(txt);
@@ -1962,16 +2025,20 @@ const SCHEME_EVENTS = [
       const pMeta = PROVIDER_META[cfg.provider] || PROVIDER_META.gemini;
       content.innerHTML = `
         <div style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">
-          自由切換 <strong>Gemini（直連 AI Studio 免費通道・相容 AQ. 與 AIza）</strong>、<strong>DeepSeek</strong>、<strong>OpenAI</strong> 或<strong>自訂端點</strong>，貼上金鑰還會自動辨識服務商。
+          自由切換 <strong>Gemini（自動過濾無額度模型＋429 自動輪詢備援）</strong>、<strong>DeepSeek</strong>、<strong>OpenAI</strong> 或<strong>自訂端點</strong>。
         </div>
         <div style="margin-bottom:8px;">
           <label style="font-size:0.76rem; color:var(--gold-light); display:block; margin-bottom:4px;">選擇 AI 服務商：</label>
           <select id="modal-provider-select">
-            <option value="gemini" ${cfg.provider === "gemini" ? "selected" : ""}>Google Gemini（AI Studio 免費通道・支援 AQ. / AIza）</option>
+            <option value="gemini" ${cfg.provider === "gemini" ? "selected" : ""}>Google Gemini（AI Studio 免費／付費通用・相容 AQ. / AIza）</option>
             <option value="deepseek" ${cfg.provider === "deepseek" ? "selected" : ""}>DeepSeek 深度求索（deepseek-chat）</option>
             <option value="openai" ${cfg.provider === "openai" ? "selected" : ""}>OpenAI ChatGPT（gpt-4o-mini）</option>
             <option value="custom" ${cfg.provider === "custom" ? "selected" : ""}>自訂 OpenAI 相容端點（OpenRouter / Groq / 本地 Ollama）</option>
           </select>
+        </div>
+        <div id="modal-gemini-model-box" class="${cfg.provider === "gemini" ? "" : "hidden"}" style="margin-bottom:8px;">
+          <label style="font-size:0.74rem; color:var(--muted); display:block; margin-bottom:3px;">指定 Gemini 模型（選填，留空自動輪詢標準 Flash 模型）：</label>
+          <input id="modal-gemini-model" class="input-box" value="${cfg.geminiModel}" placeholder="留空自動輪詢（如 gemini-3.8-flash / gemini-2.5-flash）" />
         </div>
         <div id="modal-custom-fields" class="${cfg.provider === "custom" ? "" : "hidden"}" style="background:#170c11; padding:8px; border-radius:10px; border:1px solid var(--border); margin-bottom:8px;">
           <div style="margin-bottom:6px;">
@@ -2044,9 +2111,9 @@ const SCHEME_EVENTS = [
   // 監聽服務商下拉選單切換與智慧金鑰前綴辨識
   document.addEventListener("change", (e) => {
     if (e.target.id === "setup-provider-select") {
-      toggleCustomFields("setup", e.target.value);
+      toggleProviderFields("setup", e.target.value);
     } else if (e.target.id === "modal-provider-select") {
-      toggleCustomFields("modal", e.target.value);
+      toggleProviderFields("modal", e.target.value);
     }
   });
 
@@ -2057,7 +2124,7 @@ const SCHEME_EVENTS = [
       const detected = detectProviderFromKey(e.target.value, sel.value);
       if (detected) {
         sel.value = detected;
-        toggleCustomFields("setup", detected);
+        toggleProviderFields("setup", detected);
         msgEl.style.color = "var(--gold-light)";
         msgEl.textContent = `✨ 已依金鑰前綴自動為你切換至【${PROVIDER_META[detected].name}】，請按保存與測試連線。`;
       }
@@ -2067,7 +2134,7 @@ const SCHEME_EVENTS = [
       const detected = detectProviderFromKey(e.target.value, sel.value);
       if (detected) {
         sel.value = detected;
-        toggleCustomFields("modal", detected);
+        toggleProviderFields("modal", detected);
         st.style.color = "var(--gold-light)";
         st.textContent = `✨ 已依金鑰前綴自動切換至【${PROVIDER_META[detected].name}】。`;
       }
@@ -2091,12 +2158,13 @@ const SCHEME_EVENTS = [
     } else if (act === "save-setup-key") {
       const provider = document.getElementById("setup-provider-select").value;
       const apiKey = (document.getElementById("setup-api-input").value || "").trim();
+      const geminiModel = (document.getElementById("setup-gemini-model").value || "").trim();
       const customUrl = (document.getElementById("setup-custom-url").value || "").trim();
       const customModel = (document.getElementById("setup-custom-model").value || "").trim();
       const msgEl = document.getElementById("setup-api-msg");
 
       if (!apiKey) {
-        saveAiConfig({ provider, apiKey: "", customUrl, customModel });
+        saveAiConfig({ provider, apiKey: "", geminiModel, customUrl, customModel });
         msgEl.style.color = "var(--muted)";
         msgEl.textContent = "已清空金鑰，將使用本地劇本模式。";
         return;
@@ -2106,18 +2174,20 @@ const SCHEME_EVENTS = [
         msgEl.textContent = "⚠️ 金鑰長度過短，請確認是否完整複製整串金鑰。";
         return;
       }
-      saveAiConfig({ provider, apiKey, customUrl, customModel });
+      saveAiConfig({ provider, apiKey, geminiModel, customUrl, customModel });
       msgEl.style.color = "var(--ok)";
-      msgEl.textContent = `✅ 已保存【${PROVIDER_META[provider].name}】設定至本機！建議按「⚡ 測試連線」確認通道。`;
+      msgEl.textContent = `✅ 已保存【${PROVIDER_META[provider].name}】設定至本機！建議按「⚡ 測試連線」確認可用模型。`;
     } else if (act === "clear-setup-key") {
       document.getElementById("setup-api-input").value = "";
-      saveAiConfig({ provider: "gemini", apiKey: "", customUrl: "", customModel: "" });
+      document.getElementById("setup-gemini-model").value = "";
+      saveAiConfig({ provider: "gemini", apiKey: "", geminiModel: "", customUrl: "", customModel: "" });
       const msgEl = document.getElementById("setup-api-msg");
       msgEl.style.color = "var(--muted)";
       msgEl.textContent = "已清除設定，切回本地劇本模式。";
     } else if (act === "test-setup-key") {
       const provider = document.getElementById("setup-provider-select").value;
       const apiKey = (document.getElementById("setup-api-input").value || "").trim();
+      const geminiModel = (document.getElementById("setup-gemini-model").value || "").trim();
       const customUrl = (document.getElementById("setup-custom-url").value || "").trim();
       const customModel = (document.getElementById("setup-custom-model").value || "").trim();
       const msgEl = document.getElementById("setup-api-msg");
@@ -2128,19 +2198,20 @@ const SCHEME_EVENTS = [
         msgEl.textContent = "⚠️ 請先貼上完整的 API Key 再測試連線！";
         return;
       }
-      const cfg = { provider, apiKey, customUrl, customModel };
+      const cfg = { provider, apiKey, geminiModel, customUrl, customModel };
       saveAiConfig(cfg);
       btn.disabled = true;
       msgEl.style.color = "var(--gold-light)";
-      msgEl.textContent = `⏳ 正在直連【${PROVIDER_META[provider].name}】免費通道並自動匹配模型...`;
+      msgEl.textContent = `⏳ 正在連線【${PROVIDER_META[provider].name}】並自動過濾無額度模型輪詢中...`;
       const res = await callUniversalAI("請臣妾向陛下請安", "你是古風皇帝，請用一句簡短古風台詞回應請安（15字內）。", true, cfg);
       btn.disabled = false;
+      syncApiBadges();
       if (res.ok) {
         msgEl.style.color = "var(--ok)";
-        msgEl.textContent = `✅ 連線成功！已啟用 ${res.channelLabel}\n帝王試音：「${res.text}」`;
+        msgEl.textContent = `✅ 連線成功！已鎖定可用通道：${res.channelLabel}\n帝王試音：「${res.text}」`;
       } else {
         msgEl.style.color = "var(--warn)";
-        msgEl.textContent = `❌ 連線失敗（${res.error}）\n※ 請核對服務商選項與金鑰是否匹配，或先用內建本地模式開局遊玩。`;
+        msgEl.textContent = `❌ 連線失敗（${res.error}）\n※ 若顯示所有模型皆為 429，代表此 Google 帳號今日免費額度已達上限（可切換 DeepSeek/OpenAI 或直接用內建本地模式開局）。`;
       }
     } else if (act === "start-quiz") {
       startCandleQuiz();
@@ -2166,6 +2237,7 @@ const SCHEME_EVENTS = [
     else if (act === "save-modal-key") {
       const provider = document.getElementById("modal-provider-select").value;
       const apiKey = (document.getElementById("modal-api-input").value || "").trim();
+      const geminiModel = (document.getElementById("modal-gemini-model")?.value || "").trim();
       const customUrl = (document.getElementById("modal-custom-url")?.value || "").trim();
       const customModel = (document.getElementById("modal-custom-model")?.value || "").trim();
       const st = document.getElementById("modal-api-status");
@@ -2175,20 +2247,22 @@ const SCHEME_EVENTS = [
         st.textContent = "⚠️ 金鑰長度過短，請確認是否完整貼上。";
         return;
       }
-      saveAiConfig({ provider, apiKey, customUrl, customModel });
+      saveAiConfig({ provider, apiKey, geminiModel, customUrl, customModel });
       st.style.color = apiKey ? "var(--ok)" : "var(--muted)";
       st.textContent = apiKey
-        ? `✅ 已保存【${PROVIDER_META[provider].name}】（...${apiKey.slice(-4)}）！建議按測試連線確認通道。`
+        ? `✅ 已保存【${PROVIDER_META[provider].name}】（...${apiKey.slice(-4)}）！建議按測試連線確認可用模型。`
         : "已清除金鑰，切回本地劇本模式。";
     } else if (act === "clear-modal-key") {
       document.getElementById("modal-api-input").value = "";
-      saveAiConfig({ provider: "gemini", apiKey: "", customUrl: "", customModel: "" });
+      if (document.getElementById("modal-gemini-model")) document.getElementById("modal-gemini-model").value = "";
+      saveAiConfig({ provider: "gemini", apiKey: "", geminiModel: "", customUrl: "", customModel: "" });
       const st = document.getElementById("modal-api-status");
       st.style.color = "var(--muted)";
       st.textContent = "已清除金鑰，切回本地劇本模式。";
     } else if (act === "test-modal-key") {
       const provider = document.getElementById("modal-provider-select").value;
       const apiKey = (document.getElementById("modal-api-input").value || "").trim();
+      const geminiModel = (document.getElementById("modal-gemini-model")?.value || "").trim();
       const customUrl = (document.getElementById("modal-custom-url")?.value || "").trim();
       const customModel = (document.getElementById("modal-custom-model")?.value || "").trim();
       const st = document.getElementById("modal-api-status");
@@ -2199,16 +2273,17 @@ const SCHEME_EVENTS = [
         st.textContent = "⚠️ 請先貼上 API Key 再測試！";
         return;
       }
-      const cfg = { provider, apiKey, customUrl, customModel };
+      const cfg = { provider, apiKey, geminiModel, customUrl, customModel };
       saveAiConfig(cfg);
       btn.disabled = true;
       st.style.color = "var(--gold-light)";
-      st.textContent = `⏳ 正在直連【${PROVIDER_META[provider].name}】免費通道並自動匹配模型...`;
+      st.textContent = `⏳ 正在連線【${PROVIDER_META[provider].name}】並自動輪詢可用模型...`;
       const res = await callUniversalAI("請臣妾向陛下請安", "你是古風皇帝，請用一句簡短古風台詞回應請安（15字內）。", true, cfg);
       btn.disabled = false;
+      syncApiBadges();
       if (res.ok) {
         st.style.color = "var(--ok)";
-        st.textContent = `✅ 連線成功！已啟用 ${res.channelLabel}\n帝王試音：「${res.text}」`;
+        st.textContent = `✅ 連線成功！已鎖定可用通道：${res.channelLabel}\n帝王試音：「${res.text}」`;
       } else {
         st.style.color = "var(--warn)";
         st.textContent = `❌ 連線失敗（${res.error}）\n※ 遊戲仍可無縫使用本地情境引擎對戲。`;
