@@ -144,7 +144,7 @@
   <!-- ================= 1. 開局設定畫面 ================= -->
   <div id="setup-screen">
     <div class="card" style="text-align:center;">
-      <div class="badge badge-gold">v4.7・萬象靈犀版（動態模型自適應引擎）</div>
+      <div class="badge badge-gold">v4.7・萬象靈犀版（AI Studio 免費通道直連）</div>
       <div class="title-main">深宮浮生錄：鳳唳九霄</div>
       <div class="sub-main">四季大宴・行宮隨駕・茜紗帳底話君心</div>
     </div>
@@ -156,13 +156,13 @@
         <span class="badge badge-ok" id="setup-api-badge">本地劇本模式</span>
       </div>
       <div style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">
-        支援 <strong>Google Gemini（自動探測帳號最新模型，相容 AQ. 與 AIza）</strong>、<strong>DeepSeek</strong>、<strong>OpenAI</strong> 或<strong>自訂端點</strong>；僅保存在瀏覽器本機，未填寫亦可使用內建劇本引擎完整遊玩。
+        支援 <strong>Google Gemini（直連 AI Studio 免費通道・相容 AQ. 與 AIza）</strong>、<strong>DeepSeek</strong>、<strong>OpenAI</strong> 或<strong>自訂端點</strong>；僅保存在瀏覽器本機，未填寫亦可使用內建劇本引擎完整遊玩。
       </div>
 
       <div style="margin-bottom:8px;">
         <label style="font-size:0.76rem; color:var(--gold-light); display:block; margin-bottom:4px;">選擇 AI 服務商：</label>
         <select id="setup-provider-select">
-          <option value="gemini">Google Gemini（自動適配最新模型・支援 AQ. / AIza）</option>
+          <option value="gemini">Google Gemini（AI Studio 免費通道・支援 AQ. / AIza）</option>
           <option value="deepseek">DeepSeek 深度求索（deepseek-chat・中文古風極佳）</option>
           <option value="openai">OpenAI ChatGPT（gpt-4o-mini）</option>
           <option value="custom">自訂 OpenAI 相容端點（OpenRouter / Groq / 本地 Ollama）</option>
@@ -262,7 +262,7 @@
           <button class="btn btn-sm" data-act="open-stats">📊 鳳儀</button>
           <button class="btn btn-sm" data-act="open-log">📜 實錄</button>
           <button class="btn btn-sm" data-act="open-factions">👥 六宮</button>
-          <button class="btn btn-sm btn-gold" data-act="open-api">🔑 API</button>
+          <button class="btn btn-sm btn-gold" data-act="open-api">🔑 AI引擎</button>
           <button class="btn btn-sm btn-gold" data-act="open-save">💾 存檔</button>
         </div>
       </div>
@@ -535,7 +535,7 @@ const SCHEME_EVENTS = [
 (function(){
   const STORAGE_KEY = "palace_rpg_v47_auto";
   const MANUAL_SLOTS = ["palace_rpg_v47_slot1", "palace_rpg_v47_slot2", "palace_rpg_v47_slot3"];
-  const AI_CFG_STORAGE = "palace_rpg_universal_ai_cfg";
+  const AI_CFG_STORAGE = "palace_rpg_ai_cfg_v47";
 
   const PROVIDER_META = {
     gemini:   { name: "Google Gemini", defaultModel: "gemini-3.8-flash" },
@@ -544,7 +544,7 @@ const SCHEME_EVENTS = [
     custom:   { name: "自訂 OpenAI 相容端點", defaultModel: "gpt-4o-mini" }
   };
 
-  // 記憶已成功連通的 Gemini 端點配置（避免每次對話重複輪詢）
+  // 記憶已成功連通的 Gemini 免費通道端點配置（避免每次對話重複探測）
   let activeGeminiEndpoint = null;
 
   let state = {
@@ -591,7 +591,7 @@ const SCHEME_EVENTS = [
   // ================= 通用多模型 AI 引擎適配器（Universal AI Adapter） =================
   function getSavedAiConfig() {
     try {
-      const raw = localStorage.getItem(AI_CFG_STORAGE);
+      const raw = localStorage.getItem(AI_CFG_STORAGE) || localStorage.getItem("palace_rpg_universal_ai_cfg");
       if (raw) {
         const parsed = JSON.parse(raw);
         return {
@@ -622,6 +622,8 @@ const SCHEME_EVENTS = [
         localStorage.setItem(AI_CFG_STORAGE, JSON.stringify(clean));
       } else {
         localStorage.removeItem(AI_CFG_STORAGE);
+        localStorage.removeItem("palace_rpg_universal_ai_cfg");
+        localStorage.removeItem("palace_rpg_gemini_key");
       }
     } catch (e) {}
     syncApiBadges();
@@ -679,11 +681,11 @@ const SCHEME_EVENTS = [
     if (hint) {
       hint.textContent = cfg.apiKey
         ? `當前對話引擎：✨ ${pMeta.name}（已記憶 ${state.memories.length} 條經歷）`
-        : "當前對話引擎：🌿 本地情境感應（點擊頂部「🔑 API」可隨時切換 Gemini/DeepSeek/OpenAI）";
+        : "當前對話引擎：🌿 本地情境感應（點擊頂部「🔑 AI引擎」可隨時切換 Gemini/DeepSeek/OpenAI）";
     }
   }
 
-  // 統一呼叫入口：分流 Google Gemini（含動態模型探測）與 OpenAI 相容協議
+  // 統一呼叫入口：分流 Google Gemini（純走 AI Studio 免費端點）與 OpenAI 相容協議
   async function callUniversalAI(prompt, systemInstruction, isTest = false, overrideCfg = null) {
     const cfg = overrideCfg || getSavedAiConfig();
     const apiKey = (cfg.apiKey || "").trim();
@@ -692,24 +694,32 @@ const SCHEME_EVENTS = [
     }
 
     if (cfg.provider === "gemini") {
-      return await callGeminiAdapter(apiKey, prompt, systemInstruction, isTest);
+      return await callGeminiFreeTierAdapter(apiKey, prompt, systemInstruction, isTest);
     }
     return await callOpenAICompatibleAdapter(cfg, prompt, systemInstruction, isTest);
   }
 
-  // 動態向 Google 查詢該金鑰帳號目前支援的所有 generateContent Flash 模型清單（徹底杜絕模型改名 404）
-  async function discoverGeminiModels(apiKey) {
+  // 向 AI Studio 免費通道（generativelanguage.googleapis.com）查詢此專案可用模型清單
+  // 嚴格避開 aiplatform.googleapis.com，徹底杜絕 Agent Platform API HTTP 403 錯誤
+  async function discoverGeminiFreeModels(apiKey) {
     const encodedKey = encodeURIComponent(apiKey);
-    const urls = [
-      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodedKey}`,
-      `https://aiplatform.googleapis.com/v1/publishers/google/models?key=${encodedKey}`
+    const listAttempts = [
+      {
+        url: "https://generativelanguage.googleapis.com/v1beta/models",
+        headers: { "x-goog-api-key": apiKey }
+      },
+      {
+        url: `https://generativelanguage.googleapis.com/v1beta/models?key=${encodedKey}`,
+        headers: {}
+      }
     ];
+
     const discovered = [];
-    for (const u of urls) {
+    for (const req of listAttempts) {
       try {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 7000);
-        const res = await fetch(u, { signal: controller.signal });
+        const res = await fetch(req.url, { headers: req.headers, signal: controller.signal });
         clearTimeout(timer);
         if (res.ok) {
           const data = await res.json();
@@ -718,7 +728,7 @@ const SCHEME_EVENTS = [
             const rawName = (m.name || "").replace(/^models\//, "");
             const methods = m.supportedGenerationMethods || [];
             if (rawName && (methods.length === 0 || methods.includes("generateContent"))) {
-              if (/flash/i.test(rawName) && !/embedding|vision|audio|image|tts/i.test(rawName)) {
+              if (/gemini/i.test(rawName) && !/embedding|vision|audio|image|tts|aqa/i.test(rawName)) {
                 discovered.push(rawName);
               }
             }
@@ -727,11 +737,28 @@ const SCHEME_EVENTS = [
         }
       } catch (e) {}
     }
-    // 將版本號較新的排在前面（例如 gemini-3.8-flash 優先於 gemini-2.5-flash）
-    return [...new Set(discovered)].sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+
+    const priorityOrder = [
+      "gemini-3.8-flash",
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
+      "gemini-1.5-flash"
+    ];
+    const sorted = [...new Set(discovered)].sort((a, b) => {
+      const ia = priorityOrder.findIndex(p => a === p || a.startsWith(p));
+      const ib = priorityOrder.findIndex(p => b === p || b.startsWith(p));
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      const aFlash = /flash/i.test(a) ? 0 : 1;
+      const bFlash = /flash/i.test(b) ? 0 : 1;
+      if (aFlash !== bFlash) return aFlash - bFlash;
+      return b.localeCompare(a, undefined, { numeric: true });
+    });
+    return sorted;
   }
 
-  async function callGeminiAdapter(apiKey, prompt, systemInstruction, isTest) {
+  async function callGeminiFreeTierAdapter(apiKey, prompt, systemInstruction, isTest) {
     const encodedKey = encodeURIComponent(apiKey);
     const payload = {
       contents: [{ role: "user", parts: [{ text: prompt }] }],
@@ -744,94 +771,86 @@ const SCHEME_EVENTS = [
       payload.systemInstruction = { parts: [{ text: systemInstruction }] };
     }
 
-    const buildCandidatesForModels = (modelIds) => {
+    // 僅建構 generativelanguage.googleapis.com 免費通道候補（優先 x-goog-api-key Header，備援 ?key= Query）
+    const buildFreeEndpoints = (modelIds) => {
       const list = [];
       for (const mid of modelIds) {
         list.push({
-          id: `v1beta-${mid}-query`,
-          label: `Google ${mid}（標準端點）`,
-          url: `https://generativelanguage.googleapis.com/v1beta/models/${mid}:generateContent?key=${encodedKey}`,
-          headers: { "Content-Type": "application/json" }
-        });
-        list.push({
-          id: `v1beta-${mid}-header`,
-          label: `Google ${mid}（Header 驗證端點）`,
+          id: `free-${mid}-header`,
+          model: mid,
+          label: `Google AI Studio（${mid}・Header驗證）`,
           url: `https://generativelanguage.googleapis.com/v1beta/models/${mid}:generateContent`,
           headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }
         });
         list.push({
-          id: `vertex-${mid}-query`,
-          label: `Google ${mid}（Vertex Express 端點）`,
-          url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${mid}:generateContent?key=${encodedKey}`,
+          id: `free-${mid}-query`,
+          model: mid,
+          label: `Google AI Studio（${mid}・Query驗證）`,
+          url: `https://generativelanguage.googleapis.com/v1beta/models/${mid}:generateContent?key=${encodedKey}`,
           headers: { "Content-Type": "application/json" }
         });
       }
       return list;
     };
 
-    const primaryModels = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
-    let queue = buildCandidatesForModels(primaryModels);
+    // 第一步：優先從 AI Studio 免費端點查詢當前金鑰專案實際開放的模型清單
+    let candidateModels = [];
+    if (!isTest && activeGeminiEndpoint) {
+      candidateModels = [activeGeminiEndpoint.model];
+    } else {
+      const discovered = await discoverGeminiFreeModels(apiKey);
+      const fallbackDefaults = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-1.5-flash"];
+      candidateModels = [...new Set([...discovered, ...fallbackDefaults])].slice(0, 5);
+    }
+
+    let queue = buildFreeEndpoints(candidateModels);
     if (!isTest && activeGeminiEndpoint) {
       queue = [activeGeminiEndpoint, ...queue.filter(c => c.id !== activeGeminiEndpoint.id)];
     }
 
-    const tryQueue = async (epList) => {
-      let errDetail = "未知連線錯誤";
-      let had404 = false;
-      for (const ep of epList) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 10000);
-        try {
-          const res = await fetch(ep.url, {
-            method: "POST",
-            headers: ep.headers,
-            signal: controller.signal,
-            body: JSON.stringify(payload)
-          });
-          clearTimeout(timer);
+    let lastError = "無法連線至 Google AI Studio 免費端點";
+    for (const ep of queue) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10000);
+      try {
+        const res = await fetch(ep.url, {
+          method: "POST",
+          headers: ep.headers,
+          signal: controller.signal,
+          body: JSON.stringify(payload)
+        });
+        clearTimeout(timer);
 
-          if (res.ok) {
-            const data = await res.json();
-            const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (replyText && replyText.trim()) {
-              activeGeminiEndpoint = ep;
-              return { ok: true, text: replyText.trim(), channelLabel: ep.label };
-            }
-            errDetail = "HTTP 200 但回傳內容為空";
-          } else {
-            if (res.status === 404) had404 = true;
-            let errMsg = `HTTP ${res.status}`;
-            try {
-              const errJson = await res.json();
-              if (errJson?.error?.message) errMsg = `HTTP ${res.status}：${errJson.error.message}`;
-            } catch (e) {}
-            errDetail = errMsg;
-            // 若是 401 / 403 權限或金鑰無效，直接停止無謂重試
-            if (res.status === 401 || res.status === 403) break;
+        if (res.ok) {
+          const data = await res.json();
+          const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (replyText && replyText.trim()) {
+            activeGeminiEndpoint = ep;
+            return { ok: true, text: replyText.trim(), channelLabel: ep.label };
           }
-        } catch (fetchErr) {
-          clearTimeout(timer);
-          errDetail = fetchErr.name === "AbortError"
-            ? "連線逾時（請檢查網路狀態）"
-            : `網路請求受阻（${fetchErr.message || "Failed to fetch"}）`;
+          lastError = "HTTP 200 但模型回傳內容為空";
+        } else {
+          let errMsg = `HTTP ${res.status}`;
+          try {
+            const errJson = await res.json();
+            if (errJson?.error?.message) errMsg = `HTTP ${res.status}：${errJson.error.message}`;
+          } catch (e) {}
+          lastError = errMsg;
+          // 404 代表此模型代號未開放，繼續嘗試清單中的下一個模型
+          if (res.status === 404) continue;
+          // 若同模型 Header 驗證被拒，允許繼續嘗試該模型的 ?key= Query 驗證
+          if (ep.id.endsWith("-header")) continue;
+          break;
         }
-      }
-      return { ok: false, error: errDetail, had404 };
-    };
-
-    let result = await tryQueue(queue);
-    // 若預設模型遇到 404 下架，立即向 Google 動態探測該金鑰支援的最新模型清單並重試
-    if (!result.ok && result.had404) {
-      const dynamicModels = await discoverGeminiModels(apiKey);
-      const extraModels = dynamicModels.filter(m => !primaryModels.includes(m));
-      if (extraModels.length > 0) {
-        const dynamicQueue = buildCandidatesForModels(extraModels.slice(0, 3));
-        const retryRes = await tryQueue(dynamicQueue);
-        if (retryRes.ok) return retryRes;
-        result = retryRes;
+      } catch (fetchErr) {
+        clearTimeout(timer);
+        lastError = fetchErr.name === "AbortError"
+          ? "連線逾時（請檢查網路狀態）"
+          : `網路請求受阻（${fetchErr.message || "Failed to fetch"}）`;
       }
     }
-    return { ok: result.ok, text: result.text, channelLabel: result.channelLabel, error: result.error };
+
+    return { ok: false, error: lastError };
   }
 
   async function callOpenAICompatibleAdapter(cfg, prompt, systemInstruction, isTest) {
@@ -1943,12 +1962,12 @@ const SCHEME_EVENTS = [
       const pMeta = PROVIDER_META[cfg.provider] || PROVIDER_META.gemini;
       content.innerHTML = `
         <div style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">
-          自由切換 <strong>Gemini（自動探測帳號最新模型，支援 AQ. 與 AIza）</strong>、<strong>DeepSeek</strong>、<strong>OpenAI</strong> 或<strong>自訂端點</strong>，貼上金鑰還會自動辨識服務商。
+          自由切換 <strong>Gemini（直連 AI Studio 免費通道・相容 AQ. 與 AIza）</strong>、<strong>DeepSeek</strong>、<strong>OpenAI</strong> 或<strong>自訂端點</strong>，貼上金鑰還會自動辨識服務商。
         </div>
         <div style="margin-bottom:8px;">
           <label style="font-size:0.76rem; color:var(--gold-light); display:block; margin-bottom:4px;">選擇 AI 服務商：</label>
           <select id="modal-provider-select">
-            <option value="gemini" ${cfg.provider === "gemini" ? "selected" : ""}>Google Gemini（自動適配最新模型・支援 AQ. / AIza）</option>
+            <option value="gemini" ${cfg.provider === "gemini" ? "selected" : ""}>Google Gemini（AI Studio 免費通道・支援 AQ. / AIza）</option>
             <option value="deepseek" ${cfg.provider === "deepseek" ? "selected" : ""}>DeepSeek 深度求索（deepseek-chat）</option>
             <option value="openai" ${cfg.provider === "openai" ? "selected" : ""}>OpenAI ChatGPT（gpt-4o-mini）</option>
             <option value="custom" ${cfg.provider === "custom" ? "selected" : ""}>自訂 OpenAI 相容端點（OpenRouter / Groq / 本地 Ollama）</option>
@@ -2113,7 +2132,7 @@ const SCHEME_EVENTS = [
       saveAiConfig(cfg);
       btn.disabled = true;
       msgEl.style.color = "var(--gold-light)";
-      msgEl.textContent = `⏳ 正在測試【${PROVIDER_META[provider].name}】並自動匹配最新模型...`;
+      msgEl.textContent = `⏳ 正在直連【${PROVIDER_META[provider].name}】免費通道並自動匹配模型...`;
       const res = await callUniversalAI("請臣妾向陛下請安", "你是古風皇帝，請用一句簡短古風台詞回應請安（15字內）。", true, cfg);
       btn.disabled = false;
       if (res.ok) {
@@ -2184,7 +2203,7 @@ const SCHEME_EVENTS = [
       saveAiConfig(cfg);
       btn.disabled = true;
       st.style.color = "var(--gold-light)";
-      st.textContent = `⏳ 正在測試【${PROVIDER_META[provider].name}】並自動匹配最新模型...`;
+      st.textContent = `⏳ 正在直連【${PROVIDER_META[provider].name}】免費通道並自動匹配模型...`;
       const res = await callUniversalAI("請臣妾向陛下請安", "你是古風皇帝，請用一句簡短古風台詞回應請安（15字內）。", true, cfg);
       btn.disabled = false;
       if (res.ok) {
