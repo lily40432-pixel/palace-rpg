@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="theme-color" content="#160c11" />
-<title>深宮浮生錄：鳳唳九霄 Ver 4.6.1</title>
+<title>深宮浮生錄：鳳唳九霄 v4.6・驪山湯泉夜</title>
 <style>
   :root {
     --bg: #160c11;
@@ -109,12 +109,11 @@
 </head>
 <body>
 <div class="wrap">
-  <!-- 開局設定畫面 -->
   <div id="setup-screen">
     <div class="card" style="text-align:center;">
-      <div class="badge badge-gold">Ver 4.6.1 侍寢硬鎖・體質實時連動・高活人感獨立完整版</div>
+      <div class="badge badge-gold">v4.6・驪山湯泉夜</div>
       <div class="title-main">深宮浮生錄：鳳唳九霄</div>
-      <div class="sub-main">五輪動態侍寢・敬事房與中宮藥性分化・四季大宴與驪山行宮</div>
+      <div class="sub-main">四季大宴・行宮隨駕・茜紗帳底話君心</div>
     </div>
 
     <div class="card">
@@ -145,9 +144,7 @@
     </div>
   </div>
 
-  <!-- 主遊戲畫面 -->
   <div id="game-screen" class="hidden">
-    <!-- 頂部狀態列 -->
     <div class="card" style="padding:10px 12px;">
       <div class="row">
         <span class="badge badge-gold" id="hud-date">景明1年・春・上旬</span>
@@ -165,7 +162,6 @@
       </div>
     </div>
 
-    <!-- 狀態橫幅區（完全移出立繪上方，100% 不遮擋臉部與頭飾） -->
     <div class="card" style="padding:10px 12px;">
       <div id="status-badges"></div>
       <div class="portrait-frame">
@@ -180,7 +176,6 @@
       </div>
     </div>
 
-    <!-- 前朝後宮風聞 -->
     <div class="card" id="rumor-card">
       <div class="row">
         <strong style="color:var(--gold); font-size:0.88rem;">🕯️ 本旬前朝後宮風聞</strong>
@@ -189,7 +184,6 @@
       <div id="rumor-text" style="font-size:0.84rem; margin-top:6px; color:#eadbd0;"></div>
     </div>
 
-    <!-- 自由行動舞台 -->
     <div id="free-action-stage">
       <div class="card">
         <div class="row" style="margin-bottom:8px;">
@@ -245,7 +239,6 @@
       </div>
     </div>
 
-    <!-- 劇情對話舞台（事件／伴君／五輪侍寢／避子湯／大宴） -->
     <div id="story-stage" class="hidden">
       <div class="card">
         <div class="row" style="margin-bottom:6px;">
@@ -266,7 +259,6 @@
   </div>
 </div>
 
-<!-- 通用彈窗（鳳儀／實錄／派系／存檔） -->
 <div id="modal-mask" class="modal-mask">
   <div class="modal-box">
     <div class="row" style="margin-bottom:10px;">
@@ -278,7 +270,6 @@
 </div>
 
 <script>
-/* ===== 第一段腳本：資料層與世界生成 ===== */
 const RANKS = [
   { name: "從八品・官女子", favor: 0, mainSeat: false },
   { name: "正八品・答應", favor: 12, mainSeat: false },
@@ -310,7 +301,6 @@ const FIRST_NAMES = ["沈清禾", "楚雲舒", "溫知夏", "顧明月", "謝婉
 const SEASONS = ["春", "夏", "秋", "冬"];
 const TENS = ["上旬", "中旬", "下旬"];
 
-/* 無派系純生活／情感／雅事／育兒庫（專屬情境選項，絕不硬扯派系） */
 const LIFE_EVENTS = [
   {
     title: "御花園・雪後折梅偶遇",
@@ -350,13 +340,11 @@ const LIFE_EVENTS = [
   }
 ];
 
-/* 派系與宮鬥多幕事件庫（含中宮賜絕育寒毒湯藥暗算） */
 const SCHEME_EVENTS = [
   {
     title: "【中宮暗算】鳳儀宮特使笑盈盈端來一碗「秘製坐胎安神湯」",
     isPoisonTrap: true,
-    body: "午後陽光正暖，皇后身邊的掌事姑姑親自捧著一隻描金白玉碗走進殿內，滿臉堆笑：「娘娘體恤妹妹進宮以來侍奉辛勞，特命太醫院熬了這碗百年參鬚安神湯，叮囑務必趁熱喝下。」
-你垂眸一瞥，湯色雖清亮，隱約卻透出一絲極淡的藏紅花與寒麝氣息——這絕非敬事房那種尋常避子湯，而是足以傷及子嗣根基的寒涼絕育猛藥！",
+    body: "午後陽光正暖，皇后身邊的掌事姑姑親自捧著一隻描金白玉碗走進殿內，滿臉堆笑：「娘娘體恤妹妹進宮以來侍奉辛勞，特命太醫院熬了這碗百年參鬚安神湯，叮囑務必趁熱喝下。」\n你垂眸一瞥，湯色雖清亮，隱約卻透出一絲極淡的藏紅花與寒麝氣息——這絕非敬事房那種尋常避子湯，而是足以傷及子嗣根基的寒涼絕育猛藥！",
     choices: [
       { text: "【識破暗算】假意接過卻手腕一滑打翻湯碗，順勢跪地請罪說自己福薄受不起", mode: "dodge" },
       { text: "【借力打力】暗中以銀針試毒留存湯漬物證，表面只說身子不適稍後再飲", mode: "evidence" },
@@ -385,7 +373,6 @@ const SCHEME_EVENTS = [
 </script>
 
 <script>
-/* ===== 第二段腳本：核心狀態機、五輪動態侍寢硬鎖、體質實時連動與存檔引擎 ===== */
 (function(){
   const STORAGE_KEY = "palace_rpg_v461_auto";
   const MANUAL_KEY  = "palace_rpg_v461_manual";
@@ -403,7 +390,7 @@ const SCHEME_EVENTS = [
     talent: 72,
     poise: 70,
     silver: 150,
-    constitution: 100, // 子嗣體質根基 0~100，中宮寒毒湯會實時扣減
+    constitution: 100,
     pregnantMonth: 0,
     childrenCount: 0,
     evidenceCount: 1,
@@ -412,7 +399,6 @@ const SCHEME_EVENTS = [
     rerollLeft: 3,
     artUrl: "",
     logs: [],
-    /* 侍寢最高優先硬鎖（Hard Lock） */
     isIntimateLocked: false,
     deferredQueue: [],
     session: null
@@ -505,20 +491,17 @@ const SCHEME_EVENTS = [
     document.getElementById("hud-name").textContent = state.name;
     document.getElementById("ap-display").textContent = `本旬尚可籌謀 ${state.ap} 次`;
 
-    /* 曆法預告 */
     let calendarHint = "";
     if (tenStr === "中旬" && seasonStr === "夏") calendarHint = "♨️ 本旬將啟【驪山行宮聖意欽點】！";
     else if (tenStr === "中旬") calendarHint = `📅 曆法預告：下旬將啟【${seasonStr === "春" ? "上巳百花宴" : seasonStr === "夏" ? "端午龍舟宴" : seasonStr === "秋" ? "中秋賞月宴" : "除夕合宮家宴"}】`;
     else if (tenStr === "下旬") calendarHint = `🏮 本旬大典：【${seasonStr === "春" ? "上巳百花宴" : seasonStr === "夏" ? "端午龍舟宴" : seasonStr === "秋" ? "中秋賞月宴" : "除夕合宮家宴"}】`;
     else calendarHint = "📅 曆法平穩，可從容佈局";
 
-    /* 聖寵階段 */
     let favorStage = state.favor >= 85 ? "專房之寵・生死相許（全里程碑已達）"
       : state.favor >= 60 ? `情根深種・偏愛護短（聖寵 ${state.favor}｜達 85 自動觸發里程碑）`
       : state.favor >= 30 ? `初動芳心・私下偏愛（聖寵 ${state.favor}｜達 60 自動觸發里程碑）`
       : `初入聖眼・尚需留心（聖寵 ${state.favor}｜達 30 自動觸發里程碑）`;
 
-    /* 體質與孕象狀態（實時聯動顯示） */
     let bodyBadge = "";
     if (state.pregnantMonth > 0) {
       bodyBadge = `<span class="badge badge-ok">🤰 懷有龍裔（第 ${state.pregnantMonth} 月）</span>`;
@@ -542,7 +525,6 @@ const SCHEME_EVENTS = [
       <div class="badge">🗝️ 手握密證把柄：${state.evidenceCount} 件</div>
     `;
 
-    /* 立繪與脈象 footer */
     document.getElementById("portrait-img").src = state.artUrl || getFallbackArt(state.rankIdx);
     document.getElementById("portrait-title").textContent = `${state.name}・${rankObj.name.split("・")[1]}`;
     const pulseEl = document.getElementById("portrait-pulse");
@@ -557,7 +539,6 @@ const SCHEME_EVENTS = [
       pulseEl.textContent = `脈象平和（體質 ${state.constitution}/100｜銀兩 ${state.silver} 兩）`;
     }
 
-    /* 調養按鈕隨體質自動切換文案 */
     const nTitle = document.getElementById("btn-nurture-title");
     const nDesc = document.getElementById("btn-nurture-desc");
     if (state.constitution < 95 && state.pregnantMonth === 0) {
@@ -576,7 +557,6 @@ const SCHEME_EVENTS = [
     autoSave();
   }
 
-  /* ===== 劇情舞台控制 ===== */
   function openStoryStage({ title, tag, body, choices, allowFreeTalk = true }) {
     document.getElementById("free-action-stage").classList.add("hidden");
     document.getElementById("story-stage").classList.remove("hidden");
@@ -585,7 +565,7 @@ const SCHEME_EVENTS = [
     document.getElementById("story-body").textContent = body;
     const box = document.getElementById("story-choices");
     box.innerHTML = "";
-    choices.forEach((c, idx) => {
+    choices.forEach((c) => {
       const btn = document.createElement("button");
       btn.className = "choice-btn";
       btn.textContent = `◆ ${c.text}`;
@@ -602,7 +582,6 @@ const SCHEME_EVENTS = [
     refreshHUD();
   }
 
-  /* ===== 白日伴君互動（純君臣情感／政見試探，絕不進帳幔侍寢） ===== */
   function startDayAccompany(mode) {
     if (state.ap <= 0) return;
     state.ap--;
@@ -695,9 +674,7 @@ const SCHEME_EVENTS = [
       openStoryStage({
         title: `${s.cfg.title}・清談收束`,
         tag: "白日伴君・非侍寢",
-        body: `${narrative}
-
-時辰漸晚，聖上溫言派御前太監護送你回宮。此番白日相伴雖未入帳幔，卻讓君臣之間多了幾分默契（聖寵 +${s.favorGain}）。`,
+        body: `${narrative}\n\n時辰漸晚，聖上溫言派御前太監護送你回宮。此番白日相伴雖未入帳幔，卻讓君臣之間多了幾分默契（聖寵 +${s.favorGain}）。`,
         choices: [{ text: "行禮謝恩，從容回宮", onSelect: () => finishActionAndCheckTurn() }],
         allowFreeTalk: false
       });
@@ -720,7 +697,6 @@ const SCHEME_EVENTS = [
     });
   }
 
-  /* ===== 後宮日常行動（純生活雅事 vs 派系宮鬥 vs 體質調養 vs 慈寧請安） ===== */
   function startDailyAction(type) {
     if (state.ap <= 0) return;
     state.ap--;
@@ -766,13 +742,10 @@ const SCHEME_EVENTS = [
           onSelect: () => {
             let resText = "";
             if (ch.mode === "drink_poison") {
-              /* 誤飲中宮寒涼絕育湯藥 -> 實時扣減體質根基！ */
               state.constitution = Math.max(15, state.constitution - 40);
               state.factions["中宮正統派"] += 6;
               addLog(`⚠️ 誤飲鳳儀宮賜下的寒涼安神湯，寒毒入腑，子嗣體質根基驟降至 ${state.constitution}/100！`);
-              resText = `你強忍寒意將湯藥一飲而盡，掌事姑姑這才滿意笑著離去。
-
-當夜你便覺小腹隱隱發冷、脈象沉細——這碗湯果然暗藏寒麝與紅花，已實時損耗你的【子嗣體質根基】至 ${state.constitution}/100（日後受孕機率大幅衰減，需儘快請太醫調理）！`;
+              resText = `你強忍寒意將湯藥一飲而盡，掌事姑姑這才滿意笑著離去。\n\n當夜你便覺小腹隱隱發冷、脈象沉細——這碗湯果然暗藏寒麝與紅花，已實時損耗你的【子嗣體質根基】至 ${state.constitution}/100（日後受孕機率大幅衰減，需儘快請太醫調理）！`;
             } else if (ch.mode === "evidence") {
               state.evidenceCount++;
               state.factions["中宮正統派"] -= 4;
@@ -852,7 +825,6 @@ const SCHEME_EVENTS = [
     }
   }
 
-  /* ===== 自由開口對戲（純本地上下文鏡像引擎，絕不說教與劇透數值） ===== */
   function handleFreeTalk() {
     const inp = document.getElementById("free-talk-input");
     const txt = (inp.value || "").trim();
@@ -876,20 +848,15 @@ const SCHEME_EVENTS = [
     } else {
       state.favor += 2;
     }
-    bodyEl.textContent += `
-
-【你】：「${txt}」
-【回應】：${reaction}`;
+    bodyEl.textContent += `\n\n【你】：「${txt}」\n【回應】：${reaction}`;
   }
 
-  /* ===== 自由行動結束 -> 檢查是否旬末（開啟最高優先侍寢硬鎖！） ===== */
   function finishActionAndCheckTurn() {
     if (state.ap > 0) {
       closeStoryStageToFree();
       return;
     }
 
-    /* 旬末推進：先準備本旬曆法事件放進佇列，但必須等夜半侍寢硬鎖完全結束才釋放！ */
     const curSeason = SEASONS[state.seasonIdx];
     const curTen = TENS[state.tenIdx];
     if (curSeason === "夏" && curTen === "中旬") {
@@ -909,7 +876,6 @@ const SCHEME_EVENTS = [
       state.deferredQueue.push({ kind: "milestone", level: 85 });
     }
 
-    /* 啟動夜半敬事房翻牌最高優先硬鎖（無論翻牌是你或別宮，都 100% 完整演出！） */
     state.isIntimateLocked = true;
     const myChance = Math.min(0.85, 0.32 + state.favor * 0.006);
     const isMe = (state.pregnantMonth <= 6) && (Math.random() < myChance);
@@ -921,15 +887,12 @@ const SCHEME_EVENTS = [
     }
   }
 
-  /* ===== 別宮承恩夜半通報（也不被大宴吃掉） ===== */
   function startOtherConcubineNight() {
     const rival = CONCUBINES[Math.floor(Math.random() * CONCUBINES.length)];
     openStoryStage({
       title: "夜半更漏・敬事房綠頭牌動向",
       tag: "夜半通報（侍寢硬鎖中）",
-      body: `子時初刻，敬事房太監捧著綠頭牌退出養心殿，今晚聖上翻了【${rival.name}】（${rival.faction}）的牌子。
-
-燭影搖曳，你在自己殿中聽聞宮人低聲稟報此事，決定如何度過今夜？`,
+      body: `子時初刻，敬事房太監捧著綠頭牌退出養心殿，今晚聖上翻了【${rival.name}】（${rival.faction}）的牌子。\n\n燭影搖曳，你在自己殿中聽聞宮人低聲稟報此事，決定如何度過今夜？`,
       choices: [
         {
           text: "熄燈安寢，養精蓄銳以待來日",
@@ -959,13 +922,12 @@ const SCHEME_EVENTS = [
     });
   }
 
-  /* ===== 五輪動態遞進侍寢系統（選項隨上一輪態度動態演變，全去數值劇透） ===== */
   function startBedchamberFiveRounds(locationTitle) {
     state.session = {
       type: "intimate",
       locationTitle,
       round: 1,
-      mood: "neutral", // tease | gentle | shy
+      mood: "neutral",
       intimacyScore: 5,
       favorGain: 6
     };
@@ -1046,18 +1008,14 @@ const SCHEME_EVENTS = [
     });
   }
 
-  /* ===== 次日拂曉：位份避子湯鐵律 ＋ 聖上親口攔碗免飲機制 ===== */
   function finishBedchamberMorningAvoidChoice() {
-    const s = state.session;
     const rankObj = RANKS[state.rankIdx];
 
-    /* 已懷孕或已成一宮主位（嬪位及以上）：免除例行避子湯 */
     if (state.pregnantMonth > 0 || rankObj.mainSeat) {
       resolveBedchamberSummary(false, false, rankObj.mainSeat ? "你已貴為一宮主位，依祖制具備撫育皇嗣資格，敬事房免賜避子湯。" : "你已有龍裔在身，敬事房自然不敢呈上避子湯。");
       return;
     }
 
-    /* 答應～貴人（無主位且未懷孕）：若聖寵 >= 65，高機率觸發皇帝親口攔下避子湯！ */
     const emperorBlocks = (state.favor >= 65) && (Math.random() < 0.65);
     if (emperorBlocks) {
       state.factions["中宮正統派"] -= 12;
@@ -1065,11 +1023,7 @@ const SCHEME_EVENTS = [
       openStoryStage({
         title: "次日拂曉・御前攔碗・聖意親免！",
         tag: "專寵名場面・免飲避子湯",
-        body: `天色微明，敬事房姑姑照祖制端著一碗黑褐色的尋常避子湯候在帳外。
-
-不料聖上尚未上朝，見狀眉頭一沉，竟親自走上前揮手打翻藥碗，冷聲道：「朕的孩子，誰敢用一碗湯藥給攔在門外？傳旨下去，往後她的避子湯全免了！」
-
-此言一出，滿殿宮人跪地戰慄——你免飲避子湯直接進入受孕判定，但消息傳回鳳儀宮，【中宮正統派】敵意驟增 12 點！`,
+        body: `天色微明，敬事房姑姑照祖制端著一碗黑褐色的尋常避子湯候在帳外。\n\n不料聖上尚未上朝，見狀眉頭一沉，竟親自走上前揮手打翻藥碗，冷聲道：「朕的孩子，誰敢用一碗湯藥給攔在門外？傳旨下去，往後她的避子湯全免了！」\n\n此言一出，滿殿宮人跪地戰慄——你免飲避子湯直接進入受孕判定，但消息傳回鳳儀宮，【中宮正統派】敵意驟增 12 點！`,
         choices: [{
           text: "含淚謝恩，恭送聖上早朝並接受太醫請脈",
           onSelect: () => resolveBedchamberSummary(false, true, "聖上御前親自攔下敬事房避子湯，免飲進入受孕結算！")
@@ -1079,13 +1033,10 @@ const SCHEME_EVENTS = [
       return;
     }
 
-    /* 一般情況：敬事房依祖制端來「尋常避子湯」（僅阻斷當次受孕，絕不傷及體質根基！） */
     openStoryStage({
       title: "次日拂曉・敬事房依祖制端來避子湯",
       tag: "低位份必賜・尋常避子湯",
-      body: `晨光熹微，聖上已赴前朝早朝。敬事房掌事姑姑端著一碗溫熱的尋常避子湯走進殿內，福身道：「小主尚無一宮主位，依祖制不得擅育皇嗣，請小主按規矩飲下吧。」
-
-（※ 敬事房例行避子湯藥性溫和，僅阻斷當晚這一次受孕，絕不傷及你的子嗣體質根基。）`,
+      body: `晨光熹微，聖上已赴前朝早朝。敬事房掌事姑姑端著一碗溫熱的尋常避子湯走進殿內，福身道：「小主尚無一宮主位，依祖制不得擅育皇嗣，請小主按規矩飲下吧。」\n\n（※ 敬事房例行避子湯藥性溫和，僅阻斷當晚這一次受孕，絕不傷及你的子嗣體質根基。）`,
       choices: [
         {
           text: "乖順接過一飲而盡（守規矩安分，阻斷本次受孕，不傷體質）",
@@ -1117,7 +1068,6 @@ const SCHEME_EVENTS = [
     });
   }
 
-  /* ===== 太醫院脈案與五輪侍寢總結算卡（點擊回宮才解除侍寢硬鎖！） ===== */
   function resolveBedchamberSummary(drankAvoidSoup, emperorSpared, avoidNote) {
     const s = state.session;
     state.favor += s.favorGain;
@@ -1130,7 +1080,6 @@ const SCHEME_EVENTS = [
     } else if (drankAvoidSoup) {
       pregResult = "已飲用敬事房尋常避子湯，本次未受孕（體質根基維持 100% 不受損）。";
     } else {
-      /* 受孕機率受【子嗣體質根基 constitution】實時影響！ */
       const baseRate = emperorSpared ? 0.42 : 0.28;
       const realRate = baseRate * (state.constitution / 100);
       if (Math.random() < realRate) {
@@ -1147,11 +1096,7 @@ const SCHEME_EVENTS = [
     openStoryStage({
       title: "太醫院脈案與五輪侍寢總結算卡",
       tag: "侍寢全流程圓滿收束",
-      body: `• 【恩寵結算】：聖寵 +${s.favorGain}（當前聖寵 ${state.favor}）
-• 【內務府賞賜】：賞銀 +${bonusSilver} 兩（當前銀兩 ${state.silver} 兩）
-• 【避子湯處置】：${avoidNote}
-• 【太醫院脈案】：${pregResult}
-• 【子嗣體質根基】：${state.constitution}/100`,
+      body: `• 【恩寵結算】：聖寵 +${s.favorGain}（當前聖寵 ${state.favor}）\n• 【內務府賞賜】：賞銀 +${bonusSilver} 兩（當前銀兩 ${state.silver} 兩）\n• 【避子湯處置】：${avoidNote}\n• 【太醫院脈案】：${pregResult}\n• 【子嗣體質根基】：${state.constitution}/100`,
       choices: [{
         text: "收下賞賜・回宮（解除侍寢鎖定並推進時節）",
         onSelect: () => unlockAndAdvanceTurn()
@@ -1160,11 +1105,9 @@ const SCHEME_EVENTS = [
     });
   }
 
-  /* ===== 解除侍寢硬鎖 -> 推進旬次 -> 依序釋放季節大宴／行宮／里程碑 ===== */
   function unlockAndAdvanceTurn() {
     state.isIntimateLocked = false;
 
-    /* 推進旬次與孕月 */
     state.tenIdx++;
     if (state.tenIdx >= 3) {
       state.tenIdx = 0;
@@ -1218,9 +1161,7 @@ const SCHEME_EVENTS = [
         openStoryStage({
           title: "♨️ 夏季中旬・驪山行宮聖意欽點（入選隨駕！）",
           tag: "行宮隨駕線",
-          body: `聖旨傳遍六宮，今夏驪山避暑隨駕名單公布，你赫然在列（當前聖寵 ${state.favor}，入選率 ${rate}%）！
-
-行宮湯泉水暖，遠離鳳儀宮耳目，正是與聖上獨處升溫的絕佳良機。`,
+          body: `聖旨傳遍六宮，今夏驪山避暑隨駕名單公布，你赫然在列（當前聖寵 ${state.favor}，入選率 ${rate}%）！\n\n行宮湯泉水暖，遠離鳳儀宮耳目，正是與聖上獨處升溫的絕佳良機。`,
           choices: [
             {
               text: "盛裝隨駕前往驪山湯泉，把握良機伴駕",
@@ -1315,7 +1256,6 @@ const SCHEME_EVENTS = [
     }
   }
 
-  /* ===== 彈窗（鳳儀／實錄／派系／多行存檔碼生成器） ===== */
   function openModal(type) {
     const mask = document.getElementById("modal-mask");
     const title = document.getElementById("modal-title");
@@ -1387,7 +1327,6 @@ const SCHEME_EVENTS = [
     }
   }
 
-  /* ===== 全局事件委派（確保 100% 所有按鈕即時可點） ===== */
   document.addEventListener("click", (e) => {
     const target = e.target.closest("[data-act]");
     if (!target) return;
